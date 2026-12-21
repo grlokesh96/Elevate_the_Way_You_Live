@@ -28,6 +28,7 @@ import {
   SpecificationsList,
 } from "@/components/properties/property-detail-sections";
 import { EmiCalculator } from "@/components/properties/emi-calculator";
+import { PropertyToolActions } from "@/components/properties/property-tool-actions";
 import {
   ContactAgentButton,
   ScheduleVisitButton,
@@ -304,7 +305,10 @@ export default async function PropertyDetailPage({
                 <h2 className="mt-3 font-display text-3xl text-midnight">
                   Explore or enquire locally.
                 </h2>
-                <div className="mt-7 space-y-3">
+                <div className="mt-7">
+                  <PropertyToolActions listing={listing} />
+                </div>
+                <div className="mt-5 space-y-3 border-t border-midnight/12 pt-5">
                   <ScheduleVisitButton listing={listing} />
                   <ContactAgentButton listing={listing} agent={detail.agent} />
                   <WhatsAppEnquiryButton listing={listing} />
@@ -522,7 +526,7 @@ export default async function PropertyDetailPage({
             description="Adjust the down payment, interest rate and tenure to see a local, instant estimate."
           />
           <div className="mt-12">
-            <EmiCalculator priceInr={listing.priceInr} />
+            <EmiCalculator priceInr={listing.priceInr} listingId={listing.id} />
           </div>
         </Container>
       </section>

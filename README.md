@@ -29,10 +29,13 @@ catalogue, and six dimensioned interactive floor-plan layouts shared between
 | `/properties/[slug]` | 15 dedicated property detail pages with gallery, 3D, walkthrough, EMI and brochures |
 | `/floor-plans` | Six dimensioned layouts in 2D and 3D with shared room selection |
 | `/virtual-tour` | Procedural 360° interior tour with per-property customization |
+| `/wishlist` | Guest wishlist persisted in the browser |
+| `/compare` | Side-by-side comparison of up to four properties |
+| `/emi-calculator` | Reducing-balance EMI, amortization and yearly repayment |
 | Any unknown URL | Branded 404 page with working recovery links |
 
-Future routes — Contact Us, Wishlist, Login and Schedule a Visit — remain
-hidden until their pages work. Homepage calls to
+Future routes — Contact Us, Login and Schedule a Visit — remain hidden until
+their pages work. Homepage calls to
 action use real in-page destinations such as `/#properties`, `/#project-3d`,
 `/#amenities`, `/#location` and `/#contact`. No visible control is a dead link.
 
@@ -158,10 +161,47 @@ Preferences are stored per property and layout in `localStorage` under
 All textures, materials, furniture, lighting and geometry are generated in
 code. No ordinary flat photograph is presented as a 360° panorama.
 
-## Phase 07 candidates
+## Phase 07: wishlist, comparison and EMI tools
 
-Full comparison, authentication, accounts and production visit routes remain
-future work and stay hidden until they are complete.
+The three guest tools are connected from property cards, property detail pages
+and the footer:
+
+### Wishlist (`/wishlist`)
+
+- Save or remove any of the 15 fictional listings
+- Clear the complete shortlist
+- Persist choices locally and restore them after refresh
+- Start a comparison or pre-fill the EMI calculator from a saved property
+
+### Comparison (`/compare`)
+
+- Compare up to four distinct properties
+- Reject a fifth until one is removed
+- Compare price, location, property type, built-up area, carpet area, bedrooms,
+  bathrooms, parking, amenities, price per square foot, possession date and
+  construction status
+- Highlight differing rows with a responsive, sticky-header table
+- Persist selections locally and copy a comparison link
+
+### EMI calculator (`/emi-calculator`)
+
+- Inputs for property price, down payment (₹ and %), loan amount, interest rate
+  and tenure
+- Optional property selector that pre-fills from any listing
+- Monthly EMI, principal amount, total interest and total payment
+- Interactive principal/interest pie chart with tooltips
+- Year-by-year repayment breakdown and a month-by-month amortization schedule
+- CSV download, reset, invalid-input handling and zero-interest support
+- Standard reducing-balance formula using unrounded values; only final display
+  values are formatted in Indian currency
+
+All calculations are clearly labelled estimates, not loan offers or financial
+advice. Guest choices are stored only in the browser.
+
+## Phase 08 candidates
+
+Authentication, accounts and production visit routes remain future work and
+stay hidden until they are complete.
 
 ## Run locally
 

@@ -40,6 +40,12 @@ export const RESIDENCES_LINK: SiteLink = {
  * Working in-page destinations for the Phase 02 homepage.
  * Used by the footer and calls to action; future route links stay hidden.
  */
+export const TOOL_NAV_LINKS: SiteLink[] = [
+  { label: "Wishlist", href: "/wishlist" },
+  { label: "Compare", href: "/compare" },
+  { label: "EMI Calculator", href: "/emi-calculator" },
+];
+
 export const HOME_SECTION_LINKS: SiteLink[] = [
   { label: "All Properties", href: "/properties" },
   { label: "Property Search", href: "/#properties" },

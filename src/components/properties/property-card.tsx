@@ -23,6 +23,7 @@ import { PROJECT_STATUS_LABELS } from "@/constants/property";
 import { PROPERTY_CATEGORY_LABELS } from "@/constants/site";
 import { useMounted } from "@/hooks/use-reduced-motion";
 import { getProjectById } from "@/data";
+import { getEmiUrl } from "@/lib/compare";
 import { formatAreaSqft, formatInr, formatInrCrore, cn } from "@/lib/utils";
 import {
   MAX_COMPARE_ITEMS,
@@ -55,6 +56,7 @@ export function PropertyCard({
   const compareIds = useElevoraStore((state) => state.compareIds);
   const toggleWishlist = useElevoraStore((state) => state.toggleWishlist);
   const toggleCompare = useElevoraStore((state) => state.toggleCompare);
+  const setEmiListing = useElevoraStore((state) => state.setEmiListing);
 
   const gallery = listing.gallery.length > 0 ? listing.gallery : [listing.image];
   const project = listing.projectId ? getProjectById(listing.projectId) : null;
@@ -311,6 +313,27 @@ export function PropertyCard({
               )}
               {compared ? "Comparing" : "Compare"}
             </button>
+          </div>
+          <div className="mt-3 flex items-center justify-between gap-2 border-t border-midnight/10 pt-4 font-sans text-[9px] font-semibold uppercase tracking-[0.16em]">
+            <Link
+              href="/wishlist"
+              className="text-charcoal/65 transition-colors hover:text-midnight"
+            >
+              Wishlist
+            </Link>
+            <Link
+              href="/compare"
+              className="text-charcoal/65 transition-colors hover:text-midnight"
+            >
+              Compare
+            </Link>
+            <Link
+              href={getEmiUrl(listing.id)}
+              onClick={() => setEmiListing(listing.id)}
+              className="text-charcoal/65 transition-colors hover:text-midnight"
+            >
+              EMI
+            </Link>
           </div>
         </div>
       </motion.article>
