@@ -25,7 +25,7 @@ export function SiteFooter() {
             </p>
             <p className="mt-5 text-sm leading-7 text-ivory/55">
               Architecture-led residences in {SITE.location}. A fictional brand
-              experience created for demonstration, with 12 sample homes and
+              experience created for demonstration, with 15 sample homes and
               procedural 3D architecture.
             </p>
             <Link

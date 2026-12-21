@@ -1,4 +1,5 @@
 import { ArrowDown, ArrowDownRight, Box } from "lucide-react";
+import Link from "next/link";
 
 import { Hero3D } from "@/components/3d/hero-3d";
 import { Container } from "@/components/layout/container";
@@ -26,10 +27,10 @@ export function HeroSection() {
           </p>
           <div className="animate-elevora-rise-late mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
             <Button asChild size="lg">
-              <a href="#properties">
+              <Link href="/properties">
                 Explore Properties
                 <ArrowDownRight aria-hidden="true" className="h-4 w-4" />
-              </a>
+              </Link>
             </Button>
             <Button asChild variant="outline" size="lg">
               <a href="#project-3d">

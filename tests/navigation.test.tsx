@@ -10,7 +10,6 @@ vi.mock("next/navigation", () => ({
 }));
 
 const FUTURE_LABELS = [
-  "Properties",
   "Virtual Tour",
   "Contact Us",
   "Wishlist",
@@ -28,6 +27,10 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "Home" })).toHaveAttribute(
       "href",
       "/",
+    );
+    expect(screen.getByRole("link", { name: "Properties" })).toHaveAttribute(
+      "href",
+      "/properties",
     );
     expect(screen.getByRole("link", { name: "Projects" })).toHaveAttribute(
       "href",

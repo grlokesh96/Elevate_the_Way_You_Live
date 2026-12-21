@@ -4,9 +4,10 @@
 
 Elevora is a fictional luxury real estate website for Hyderabad, India. This
 repository contains the Phase 01 foundation plus **Phase 02 of 10**: an
-interactive 3D homepage, 12 demo listings, in-page property search, local-only
+interactive 3D homepage, 15 demo listings, in-page property search, local-only
 enquiry receipts, a procedural featured project, amenities, a free-compatible
-map, and the full editorial homepage.
+map, the full editorial homepage, a 240-home 3D masterplan, and a complete
+property catalogue with dynamic detail pages.
 
 > **Demonstration only.** Every residence, project, tower, floor, unit, room,
 > price, dimension, image, testimonial and contact detail is fictional. Nothing
@@ -16,13 +17,15 @@ map, and the full editorial homepage.
 
 | Route | Status |
 | --- | --- |
-| `/` | Interactive 3D homepage, 12-listing search, featured properties, project showcase, amenities, map, gallery, FAQ and local forms |
+| `/` | Interactive 3D homepage, 15-listing search, featured properties, project showcase, amenities, map, gallery, FAQ and local forms |
 | `/about` | Brand story and design principles |
 | `/privacy-policy` | Clearly marked draft privacy policy |
 | `/terms` | Clearly marked draft terms of use |
 | `/projects` | Project index with search and category filtering |
 | `/projects/[slug]` | Project detail pages for all 13 fictional developments |
 | `/explore-3d` | Full interactive 240-home, three-tower 3D explorer |
+| `/properties` | Full property catalogue with filters, sorting, views, pagination and map |
+| `/properties/[slug]` | 15 dedicated property detail pages with gallery, 3D, walkthrough, EMI and brochures |
 | Any unknown URL | Branded 404 page with working recovery links |
 
 Future routes — Properties, Virtual Tour, Contact Us, Wishlist, Login and
@@ -53,6 +56,56 @@ without inventing dead-end actions.
 Inventory generation lives in `src/data/inventory.ts`. It is deterministic and
 contains no random values, so IDs, prices and availability are stable across
 reloads and server/client renders. Phase 04 should reuse these exact IDs.
+
+## Phase 04: property catalogue and detail pages
+
+The `/properties` route connects the homepage's shared listing data to a full
+catalogue:
+
+- 15 fictional listings across Gachibowli, HITEC City, Kokapet, Financial
+  District, Kondapur, Madhapur, Narsingi, Tellapur, Manikonda, Jubilee Hills
+  and the other demonstration micro-markets
+- Grid, list and map views with the same filtered result set
+- Search, advanced filters, sorting by price/newest/area, pagination,
+  wishlist, local comparison, recently viewed history and clear filters
+- Shareable filter URLs; browser back and refresh restore the same filters
+- MapLibre map with a free-compatible schematic fallback
+- Loading skeletons and designed empty states
+
+Each `/properties/[slug]` page includes:
+
+- Full-width gallery and property overview
+- INR pricing, configuration, area and possession details
+- Procedural 3D where available, room-by-room virtual walkthrough and concept
+  floor plan
+- Original schematic master plan
+- Amenities, specifications, location map and nearby landmarks
+- Construction progress and availability
+- Indicative payment plan and a local EMI calculator
+- Locally generated PDF brochure download
+- Schedule-visit and contact-agent forms that save locally only
+- WhatsApp share using a demo message with no recipient number
+- Similar properties and local recently-viewed history
+
+All contact details and agents are explicitly fictional. No RERA or regulatory
+registration number is claimed. WhatsApp opens a share sheet; it does not
+contact a real agent.
+
+### Generated local documents
+
+`scripts/generate-listing-assets.mjs` creates, without dependencies:
+
+- `public/brochures/elevora-{slug}.pdf` — 15 valid downloadable brochures
+- `public/floor-plans/elevora-{slug}-master-plan.svg` — 15 original schematics
+
+Run `node scripts/generate-listing-assets.mjs` after changing listing slugs or
+titles. The generated files are committed so the site works offline.
+
+## Phase 05 candidates
+
+Comparison, virtual tour, EMI and visit actions are already available locally.
+Full comparison, virtual-tour, authentication, account and production visit
+routes remain future work and stay hidden until they are complete.
 
 ## Run locally
 
@@ -90,7 +143,7 @@ want to run it locally. The project builds successfully with no `.env` file.
   pause controls, camera reset and a lightweight poster while loading.
 - **No-WebGL fallback:** a clear static architectural preview and full access
   to search, forms and property details.
-- **Search:** 12 fictional listings filtered by text, location, type, budget,
+- **Search:** 15 fictional listings filtered by text, location, type, budget,
   bedrooms, area, construction status, possession and amenities.
 - **Property cards:** image galleries, local wishlist, comparison up to three
   homes, detail previews, and procedural 3D previews.
@@ -119,8 +172,9 @@ synced to an account.
 `src/types/property.ts` defines `Listing`, `Project`, `Tower`, `Floor`, `Unit`
 and `Room`, plus amenities, coordinates, statuses and local receipt types.
 
-The 12 listings in `src/data/demo-data.ts` are the single source of truth for
-the homepage search, featured cards and future property routes. IDs such as
+The 15 listings in `src/data/demo-data.ts` are the single source of truth for
+the homepage search, featured cards, `/properties` catalogue and property
+detail pages. IDs such as
 `listing-aurum-sky-1204` and `unit-aurum-sky-a-1204` remain canonical from
 Phase 01 and must be reused verbatim by future Supabase seeds.
 
@@ -154,7 +208,7 @@ src/
     properties/              Property cards and preview dialog
     ui/                      Button, dialog, form and checkbox primitives
   constants/                 Brand, navigation, amenities and statuses
-  data/                      12 listings, project graph and editorial content
+  data/                      15 listings, project graph and editorial content
   hooks/                     Reduced-motion and hydration-safe hooks
   lib/                       Search, validation, receipts and utilities
   store/                     Zustand wishlist and compare persistence

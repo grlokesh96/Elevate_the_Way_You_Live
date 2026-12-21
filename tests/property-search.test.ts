@@ -24,12 +24,12 @@ const filters = (
   ...overrides,
 });
 
-describe("12-listing demonstration collection", () => {
-  it("contains exactly 12 fictional listings across all categories", () => {
-    expect(demoListings).toHaveLength(12);
+describe("15-listing demonstration collection", () => {
+  it("contains exactly 15 fictional listings across all categories", () => {
+    expect(demoListings).toHaveLength(15);
     expect(demoListings.every((listing) => listing.isDemo)).toBe(true);
     expect(demoListings.every((listing) => listing.gallery.length > 0)).toBe(true);
-    expect(new Set(demoListings.map((listing) => listing.id)).size).toBe(12);
+    expect(new Set(demoListings.map((listing) => listing.id)).size).toBe(15);
 
     const categories = new Set(demoListings.map((listing) => listing.category));
     for (const category of PROPERTY_CATEGORIES) {

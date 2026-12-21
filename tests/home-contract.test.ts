@@ -18,7 +18,9 @@ describe("Phase 02 homepage contract", () => {
       "/#contact",
       "/projects",
       "/explore-3d?tower=A&floor=12&unit=A-12-03",
+      "/properties",
     ];
+    expect(sectionLinks).toContain("/properties");
 
     for (const link of sectionLinks) {
       expect(link.startsWith("/")).toBe(true);

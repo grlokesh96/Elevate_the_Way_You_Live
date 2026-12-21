@@ -122,8 +122,31 @@ landscaping approach. The masterplan adds instancing for repeated apartment,
 slab, balcony, parking and lighting elements. All project pages reuse the
 original locally stored images listed above.
 
+## Phase 04 property catalogue assets
+
+Phase 04 adds generated property documents and schematic master plans. They
+are produced locally by `scripts/generate-listing-assets.mjs` from the fictional
+listing data and contain no third-party content.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `public/brochures/elevora-{slug}.pdf` (15 files) | Original Elevora PDF generator, `scripts/generate-listing-assets.mjs` | Project-owned original documents; fictional demonstration content |
+| `public/floor-plans/elevora-{slug}-master-plan.svg` (15 files) | Original Elevora SVG generator, `scripts/generate-listing-assets.mjs` | Project-owned original schematics; not approved or to scale |
+| `src/app/properties`, `src/components/properties`, `src/lib/property-catalogue.ts`, `src/lib/emi.ts` | Original Elevora catalogue, filter, gallery, map fallback and EMI code | Project-owned original code |
+
+The brochures are valid PDF 1.4 files generated without a third-party PDF
+library. They are served directly from the local `public` directory using
+native download links. The master plans are original vector drawings with
+fictional titles, schematic blocks, planting, roads and water features. They
+are not architectural, sanctioned or survey drawings.
+
+The catalogue reuses existing original raster images. It does not add stock
+photography, remote image URLs, external map imagery, fake registration
+numbers or real contact details.
+
 ## Models, brochures and future assets
 
-No GLB/glTF models, PDF brochures, panoramas, HDR environment maps or texture
-maps are included in Phases 01–03. Those directories will be introduced only
-when their features are implemented, with their own licence records.
+No GLB/glTF models, panoramas, HDR environment maps or texture maps are
+included in Phases 01–04. Those directories will be introduced only when their
+features are implemented, with their own licence records. PDF brochures are
+now included and documented above.

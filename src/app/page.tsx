@@ -18,7 +18,7 @@ import { SITE } from "@/constants/site";
 export const metadata: Metadata = {
   title: `${SITE.name} — ${SITE.tagline}`,
   description:
-    "Explore Elevora, an interactive demonstration of 12 fictional luxury residences in Hyderabad with procedural 3D architecture, in-page search and local-only enquiries.",
+    "Explore Elevora, an interactive demonstration of 15 fictional luxury residences in Hyderabad with procedural 3D architecture, in-page search and local-only enquiries.",
   alternates: {
     canonical: "/",
   },
