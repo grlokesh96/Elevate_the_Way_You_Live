@@ -9,12 +9,16 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 
-const FUTURE_LABELS = [
-  "Contact Us",
-  "Wishlist",
-  "Login",
-  "Schedule a Visit",
-];
+vi.mock("@/components/auth/auth-provider", () => ({
+  useAuth: () => ({
+    session: null,
+    profile: null,
+    loading: false,
+    mode: "local",
+  }),
+}));
+
+const FUTURE_LABELS = ["Contact Us", "Schedule a Visit"];
 
 describe("SiteHeader", () => {
   it("renders the Elevora brand and only working navigation links", () => {
@@ -49,6 +53,10 @@ describe("SiteHeader", () => {
     expect(screen.getByRole("link", { name: "About Us" })).toHaveAttribute(
       "href",
       "/about",
+    );
+    expect(screen.getByRole("link", { name: "Login" })).toHaveAttribute(
+      "href",
+      "/login",
     );
     expect(
       screen.getByRole("link", { name: RESIDENCES_LINK.label }),
