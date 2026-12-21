@@ -270,6 +270,8 @@ export interface ListingDetail {
 
 export interface LocalSaveReceipt {
   reference: string;
+  /** Optional account owner. Guest receipts remain without an owner. */
+  userId?: string;
   kind: "enquiry" | "visit" | "newsletter";
   name: string;
   email: string;

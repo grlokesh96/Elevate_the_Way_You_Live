@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Logo } from "@/components/layout/logo";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/components/auth/auth-provider";
 import {
   PRIMARY_NAV_LINKS,
   RESIDENCES_LINK,
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const pathname = usePathname();
+  const { session } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
@@ -117,7 +119,22 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden xl:block">
+        <div className="hidden items-center gap-5 xl:flex">
+          {session ? (
+            <Link
+              href="/dashboard"
+              className="font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-ivory/75 transition-colors hover:text-champagne"
+            >
+              Dashboard
+            </Link>
+          ) : (
+            <Link
+              href="/login"
+              className="font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-ivory/75 transition-colors hover:text-champagne"
+            >
+              Login
+            </Link>
+          )}
           <Button asChild variant="outline" size="sm">
             <Link href={RESIDENCES_LINK.href}>{RESIDENCES_LINK.label}</Link>
           </Button>
@@ -174,10 +191,18 @@ export function SiteHeader() {
               </ul>
             </nav>
 
-            <div className="mt-10">
+            <div className="mt-10 grid gap-3">
               <Button asChild variant="default" size="lg">
                 <Link href={RESIDENCES_LINK.href} onClick={closeMenu}>
                   {RESIDENCES_LINK.label}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link
+                  href={session ? "/dashboard" : "/login"}
+                  onClick={closeMenu}
+                >
+                  {session ? "My Dashboard" : "Login / Register"}
                 </Link>
               </Button>
             </div>

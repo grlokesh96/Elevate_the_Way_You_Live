@@ -195,9 +195,33 @@ The pie chart, comparison highlighting, tables and all data are generated in
 code. No chart library, external dataset, lender branding or copyrighted
 financial material is used. Calculations are illustrative estimates.
 
+## Phase 08 authentication and database assets
+
+Phase 08 adds original application code, SQL migrations, seed data and
+procedural local demo profiles. No third-party visual assets, stock photos or
+paid authentication service is required for local demo mode.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `src/services/auth/*`, `src/services/account/*` | Original local and Supabase gateway implementations | Project-owned original code |
+| `supabase/migrations/*.sql` | Original schema, indexes, triggers and RLS policies | Project-owned original SQL |
+| `supabase/seed.sql` | Generated from the fictional Elevora dataset | Project-owned original data |
+| `src/db/schema.ts` | Original Drizzle schema mirroring the migration | Project-owned original code |
+| Demo profiles | Fictional names, emails and credentials | Project-owned fictional data |
+
+| Library | Licence | Source |
+| --- | --- | --- |
+| Supabase JS (`@supabase/supabase-js`) | MIT | https://github.com/supabase/supabase-js |
+| Supabase SSR (`@supabase/ssr`) | MIT | https://github.com/supabase/supabase-js |
+
+Supabase is optional. The local demo uses Web Crypto SHA-256 hashes with
+per-profile salts for demonstration only; it is not presented as production
+credential storage. No service-role key or privileged database credential is
+exposed to frontend code.
+
 ## Models, brochures and future assets
 
 No GLB/glTF models, panoramas, HDR environment maps or texture maps are
-included in Phases 01–07. Those directories will be introduced only when their
+included in Phases 01–08. Those directories will be introduced only when their
 features are implemented, with their own licence records. PDF brochures are
 now included and documented above.

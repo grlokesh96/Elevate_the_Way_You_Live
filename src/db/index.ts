@@ -1,7 +1,8 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
+import * as schema from "./schema";
 import { Pool } from "pg";
 
-type Database = NodePgDatabase<Record<string, never>>;
+type Database = NodePgDatabase<typeof schema>;
 
 const globalForDb = globalThis as typeof globalThis & {
   __elevoraPool?: Pool;
@@ -31,7 +32,7 @@ export function getPool(): Pool {
 
 export function getDb(): Database {
   if (!globalForDb.__elevoraDb) {
-    globalForDb.__elevoraDb = drizzle(getPool());
+    globalForDb.__elevoraDb = drizzle(getPool(), { schema });
   }
 
   return globalForDb.__elevoraDb;

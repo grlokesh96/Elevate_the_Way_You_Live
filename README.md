@@ -3,12 +3,13 @@
 **Elevate the Way You Live.**
 
 Elevora is a fictional luxury real estate website for Hyderabad, India. This
-repository contains Phases 01–04 plus **Phase 05 of 10**: an interactive 3D
+repository contains Phases 01–07 plus **Phase 08 of 10**: an interactive 3D
 homepage, 15 demo listings, in-page property search, local-only enquiry
 receipts, a procedural featured project, amenities, a free-compatible map, the
 full editorial homepage, a 240-home 3D masterplan, a complete property
-catalogue, and six dimensioned interactive floor-plan layouts shared between
-2D SVG and 3D geometry.
+catalogue, six dimensioned interactive floor-plan layouts, a procedural
+virtual interior tour, guest property tools, and a local/Supabase
+authentication and dashboard system.
 
 > **Demonstration only.** Every residence, project, tower, floor, unit, room,
 > price, dimension, image, testimonial and contact detail is fictional. Nothing
@@ -32,10 +33,16 @@ catalogue, and six dimensioned interactive floor-plan layouts shared between
 | `/wishlist` | Guest wishlist persisted in the browser |
 | `/compare` | Side-by-side comparison of up to four properties |
 | `/emi-calculator` | Reducing-balance EMI, amortization and yearly repayment |
+| `/login`, `/register` | Local demo or Supabase authentication |
+| `/forgot-password` | Password reset request and reset form |
+| `/dashboard` | Saved properties, recent views, comparisons, visits, enquiries, interiors and EMI |
+| `/dashboard/settings` | Profile, password and data management |
+| `/dashboard/bookings` | Real empty booking state until Phase 09 |
+| `/dashboard/enquiries` | Account-scoped enquiry history |
 | Any unknown URL | Branded 404 page with working recovery links |
 
-Future routes — Contact Us, Login and Schedule a Visit — remain hidden until
-their pages work. Homepage calls to
+Future routes — Contact Us and Schedule a Visit — remain hidden until their
+pages work. Homepage calls to
 action use real in-page destinations such as `/#properties`, `/#project-3d`,
 `/#amenities`, `/#location` and `/#contact`. No visible control is a dead link.
 
@@ -198,10 +205,103 @@ and the footer:
 All calculations are clearly labelled estimates, not loan offers or financial
 advice. Guest choices are stored only in the browser.
 
-## Phase 08 candidates
+## Phase 08: authentication, dashboard and database
 
-Authentication, accounts and production visit routes remain future work and
-stay hidden until they are complete.
+Phase 08 adds local demo authentication by default and Supabase Authentication
+when configured, behind the same `AuthGateway` interface.
+
+### Local demo mode (no keys)
+
+- Three fictional profiles: a customer, a second customer and an admin
+- Public demo password for all three: `DemoElevora!2026`
+- Register, login, logout, forgot password and password reset work without
+  external services
+- Sessions persist across reloads in `localStorage` and an HTTP-only-style
+  server cookie set by `/api/auth/session`
+- Account data is namespaced per profile and never mixed with Supabase data
+- Guest selections are claimed once per browser, then preserved per profile
+
+The login page lists the demo profiles and credentials. These are intentionally
+public and must never be used in production.
+
+### Supabase mode
+
+Set both values in `.env` to switch to Supabase Auth:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
+```
+
+Then apply the database schema and seed:
+
+```bash
+# Supabase CLI
+supabase db push
+psql "$SUPABASE_DB_URL" -f supabase/seed.sql
+
+# Or directly with psql against a Supabase-compatible database
+psql "$DATABASE_URL" -f supabase/migrations/20261221190000_elevora_auth_and_inventory.sql
+psql "$DATABASE_URL" -f supabase/seed.sql
+```
+
+The browser uses only the anon key. Supabase sessions are verified server-side
+with `auth.getUser(token)`; no service-role key is exposed to frontend code.
+When Supabase is configured, local demo profiles are disabled to keep real and
+demo accounts separate.
+
+### Data access and isolation
+
+- `src/services/auth` implements `AuthGateway` for local demo and Supabase
+- `src/services/account` implements `AccountGateway` for profile-owned data
+- Guest wishlist, comparison, recently viewed, EMI and tour customizations are
+  preserved on first sign-in
+- While signed in, local tool changes synchronize back to the account
+- Signing out restores the guest state captured at sign-in
+- Demo profiles cannot read each other's account records
+
+### Database
+
+`supabase/migrations/20261221190000_elevora_auth_and_inventory.sql` creates all
+requested tables plus `emi_calculations` and `recently_viewed`:
+
+- `profiles`, `properties`, `property_images`, `projects`, `towers`, `floors`,
+  `apartments`, `floor_plans`, `amenities`, `property_amenities`,
+  `virtual_tours`, `room_hotspots`, `wishlists`, `comparisons`, `enquiries`,
+  `bookings`, `interior_customizations`, `testimonials`, `notifications`
+- Primary keys, foreign keys, indexes, checks and updated-at triggers
+- Row Level Security for every user-owned table
+- `is_admin()` and `current_user_role()` security-definer helpers
+- Profile creation trigger for new Supabase Auth users
+- Role escalation prevention
+- `supabase/seed.sql` includes 15 properties, 16 projects, 249 apartments,
+  6 floor plans, 6 tours and 297 hotspots; bookings remain empty
+
+The Drizzle schema in `src/db/schema.ts` mirrors the relational model. The
+existing healthcheck uses the same `DATABASE_URL` connection.
+
+### Database checks
+
+```bash
+npm run test:seed   # apply migration and seed to a disposable database
+npm run test:rls    # verify cross-customer and admin authorization
+```
+
+`test:rls` runs against the local PostgreSQL instance with a Supabase Auth
+shim. It verifies that one customer cannot read, insert, update or delete
+another customer's wishlist, comparison, enquiry, booking, interior,
+EMI, recently-viewed or notification rows; that profiles are isolated; and
+that admins can read all rows. The seed check confirms 15 properties, 16
+projects, 249 apartments, 6 floor plans, property images and zero bookings.
+
+These checks run against local PostgreSQL 15. They do **not** exercise a real
+Supabase project, Supabase Auth email delivery, OAuth providers or hosted
+Supabase backups. Those remain unrun without project credentials.
+
+## Phase 09 candidates
+
+Live booking/visit scheduling and admin content management remain future work.
+Bookings intentionally use real empty states in this phase.
 
 ## Run locally
 
