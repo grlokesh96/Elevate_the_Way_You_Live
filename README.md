@@ -3,11 +3,12 @@
 **Elevate the Way You Live.**
 
 Elevora is a fictional luxury real estate website for Hyderabad, India. This
-repository contains the Phase 01 foundation plus **Phase 02 of 10**: an
-interactive 3D homepage, 15 demo listings, in-page property search, local-only
-enquiry receipts, a procedural featured project, amenities, a free-compatible
-map, the full editorial homepage, a 240-home 3D masterplan, and a complete
-property catalogue with dynamic detail pages.
+repository contains Phases 01–04 plus **Phase 05 of 10**: an interactive 3D
+homepage, 15 demo listings, in-page property search, local-only enquiry
+receipts, a procedural featured project, amenities, a free-compatible map, the
+full editorial homepage, a 240-home 3D masterplan, a complete property
+catalogue, and six dimensioned interactive floor-plan layouts shared between
+2D SVG and 3D geometry.
 
 > **Demonstration only.** Every residence, project, tower, floor, unit, room,
 > price, dimension, image, testimonial and contact detail is fictional. Nothing
@@ -26,6 +27,7 @@ property catalogue with dynamic detail pages.
 | `/explore-3d` | Full interactive 240-home, three-tower 3D explorer |
 | `/properties` | Full property catalogue with filters, sorting, views, pagination and map |
 | `/properties/[slug]` | 15 dedicated property detail pages with gallery, 3D, walkthrough, EMI and brochures |
+| `/floor-plans` | Six dimensioned layouts in 2D and 3D with shared room selection |
 | Any unknown URL | Branded 404 page with working recovery links |
 
 Future routes — Properties, Virtual Tour, Contact Us, Wishlist, Login and
@@ -101,7 +103,33 @@ contact a real agent.
 Run `node scripts/generate-listing-assets.mjs` after changing listing slugs or
 titles. The generated files are committed so the site works offline.
 
-## Phase 05 candidates
+## Phase 05: dimensioned interactive floor plans
+
+The `/floor-plans` route introduces one shared room model for 2D SVG and 3D
+apartment layouts:
+
+- Six layouts: 1 BHK, 2 BHK, 3 BHK, 4 BHK, duplex and penthouse
+- Room rectangles, dimensions, carpet area and built-up area are defined once
+  in `src/data/floor-plans.ts`
+- The SVG plan and the Three.js geometry both derive from those same foot-based
+  coordinates
+- Shared selection state for the layout, view, furnishing, level, room and
+  zoom; the URL restores the exact state on reload
+- Room selection by mouse, touch, keyboard and an accessible room list
+- Zoom in/out/reset, drag pan at higher zoom, dimensions and room-area labels
+- Furnished and unfurnished modes in both 2D and 3D
+- Duplex and penthouse level switching
+- No-WebGL fallback to the fully interactive 2D plan
+
+### Connections from other pages
+
+- Sky Gardens apartment panels link to the correct plan with `unit=A-12-03`,
+  tower, floor and layout
+- Property pages link with the listing ID and the correct layout type
+- Explorer and property quick-view dialogs remain available alongside the
+  dedicated studio
+
+## Phase 06 candidates
 
 Comparison, virtual tour, EMI and visit actions are already available locally.
 Full comparison, virtual-tour, authentication, account and production visit

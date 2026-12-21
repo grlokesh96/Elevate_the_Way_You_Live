@@ -27,3 +27,13 @@ export type {
   Unit,
   UnitStatus,
 } from "./property";
+export type {
+  DimensionedFloorPlan,
+  DimensionedRoom,
+  FloorPlanDoor,
+  FloorPlanLayoutId,
+  FloorPlanView,
+  FloorPlanWindow,
+  FurnishingMode,
+  RoomRect,
+} from "./floor-plan";

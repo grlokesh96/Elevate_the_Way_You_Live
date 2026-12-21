@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import {
   Bath,
   BedDouble,
@@ -35,6 +36,8 @@ import {
   getInventoryRooms,
   getTowerByCode,
 } from "@/data/inventory";
+import { resolveFloorPlanIdForInventoryUnit } from "@/data/floor-plans";
+import { getFloorPlanLink } from "@/lib/floor-plan-context";
 import { formatAreaSqft, formatInr, cn } from "@/lib/utils";
 import type { InventoryUnit } from "@/types";
 
@@ -260,6 +263,22 @@ export function ExplorerUnitPanel({
             >
               <Layers3 aria-hidden="true" className="h-4 w-4" />
               Floor plan
+            </Button>
+            <Button asChild variant="outline">
+              <Link
+                href={getFloorPlanLink({
+                  unitId: unit.id,
+                  layoutId: resolveFloorPlanIdForInventoryUnit(
+                    unit.sequence,
+                    unit.configuration,
+                  ),
+                  tower: unit.towerCode,
+                  floor: unit.floorNumber,
+                })}
+              >
+                <Layers3 aria-hidden="true" className="h-4 w-4" />
+                Interactive plan
+              </Link>
             </Button>
             <Dialog>
               <DialogTrigger asChild>
