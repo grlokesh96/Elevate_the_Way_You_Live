@@ -180,9 +180,24 @@ The tour reuses the Phase 05 room coordinates and wall/floor geometry. It does
 not present ordinary flat photographs as 360° panoramas. All customization
 rates are illustrative and explicitly labelled as such.
 
+## Phase 07 guest-tool assets
+
+Phase 07 adds original application code and no third-party visual assets.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `src/components/emi/emi-calculator-panel.tsx` | Original EMI calculator, SVG pie chart and schedules | Project-owned original code |
+| `src/lib/emi.ts` | Original reducing-balance, amortization and yearly repayment logic | Project-owned original code |
+| `src/lib/compare.ts` | Original comparison rows and difference detection | Project-owned original code |
+| `src/app/wishlist`, `src/app/compare`, `src/app/emi-calculator` | Original guest-tool pages | Project-owned original code |
+
+The pie chart, comparison highlighting, tables and all data are generated in
+code. No chart library, external dataset, lender branding or copyrighted
+financial material is used. Calculations are illustrative estimates.
+
 ## Models, brochures and future assets
 
 No GLB/glTF models, panoramas, HDR environment maps or texture maps are
-included in Phases 01–06. Those directories will be introduced only when their
+included in Phases 01–07. Those directories will be introduced only when their
 features are implemented, with their own licence records. PDF brochures are
 now included and documented above.

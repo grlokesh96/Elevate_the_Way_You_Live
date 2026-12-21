@@ -3,6 +3,11 @@ import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { Container } from "@/components/layout/container";
 import {
+  CompareLink,
+  EmiLink,
+  WishlistLink,
+} from "@/components/properties/property-tool-actions";
+import {
   DEMO_NOTICE,
   HOME_SECTION_LINKS,
   LEGAL_NAV_LINKS,
@@ -18,7 +23,7 @@ export function SiteFooter() {
     <footer className="bg-midnight text-ivory">
       <Container className="py-16 sm:py-20">
         <div className="grid gap-14 lg:grid-cols-12 lg:gap-10">
-          <div className="max-w-sm lg:col-span-4">
+          <div className="max-w-sm lg:col-span-3">
             <Logo />
             <p className="mt-7 font-display text-3xl leading-snug text-ivory">
               {SITE.tagline}
@@ -64,6 +69,27 @@ export function SiteFooter() {
             </ul>
           </nav>
 
+          <nav aria-label="Property tools" className="lg:col-span-2">
+            <h2 className="font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-champagne">
+              Guest tools
+            </h2>
+            <ul className="mt-6 space-y-4">
+              <li>
+                <WishlistLink />
+              </li>
+              <li>
+                <CompareLink />
+              </li>
+              <li>
+                <EmiLink />
+              </li>
+            </ul>
+            <p className="mt-8 max-w-[16rem] text-xs leading-6 text-ivory/40">
+              Guest choices are stored on this device only. No account is
+              required.
+            </p>
+          </nav>
+
           <nav aria-label="Legal navigation" className="lg:col-span-2">
             <h2 className="font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-champagne">
               Legal
@@ -83,13 +109,9 @@ export function SiteFooter() {
                 </li>
               ))}
             </ul>
-            <p className="mt-8 max-w-[16rem] text-xs leading-6 text-ivory/40">
-              Wishlist and compare selections are stored locally in your
-              browser. No account is required.
-            </p>
           </nav>
 
-          <div className="lg:col-span-4">
+          <div className="lg:col-span-3">
             <h2 className="font-sans text-[10px] font-semibold uppercase tracking-[0.3em] text-champagne">
               Demonstration contact
             </h2>
