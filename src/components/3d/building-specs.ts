@@ -11,7 +11,7 @@ export interface BuildingTowerSpec {
 export interface BuildingUnitMarker {
   id: string;
   unitNumber: string;
-  status: "available" | "reserved" | "sold";
+  status: "available" | "reserved" | "sold" | "unavailable";
   index: number;
   count: number;
 }

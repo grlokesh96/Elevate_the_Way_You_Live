@@ -20,12 +20,39 @@ map, and the full editorial homepage.
 | `/about` | Brand story and design principles |
 | `/privacy-policy` | Clearly marked draft privacy policy |
 | `/terms` | Clearly marked draft terms of use |
+| `/projects` | Project index with search and category filtering |
+| `/projects/[slug]` | Project detail pages for all 13 fictional developments |
+| `/explore-3d` | Full interactive 240-home, three-tower 3D explorer |
 | Any unknown URL | Branded 404 page with working recovery links |
 
-Future routes — Properties, Projects, Virtual Tour, Contact Us, Wishlist, Login
-and Schedule a Visit — remain hidden until their pages work. Homepage calls to
+Future routes — Properties, Virtual Tour, Contact Us, Wishlist, Login and
+Schedule a Visit — remain hidden until their pages work. Homepage calls to
 action use real in-page destinations such as `/#properties`, `/#project-3d`,
 `/#amenities`, `/#location` and `/#contact`. No visible control is a dead link.
+
+## Phase 03: projects and 3D masterplan
+
+The `/explore-3d` route renders **Elevora Sky Gardens**, a fictional Kokapet
+masterplan with three 20-storey towers and four homes per floor:
+
+- 240 unique deterministic unit IDs (`A-01-01` through `C-20-04`, including
+  the acceptance unit `A-12-03`), 80 per tower
+- Green available, red sold, amber reserved and grey unavailable indicators
+- 360° orbit, zoom, pan, reset, full-screen, aerial, front, side and top views
+- Day/night mode, automatic rotation, tower selection and floor isolation
+- Apartment details with configuration, carpet area, built-up area, facing,
+  price, availability, floor plan, interior preview and local visit requests
+- One selection state for the 3D scene, URL and accessible list
+- Sold, reserved and unavailable homes cannot be reserved
+- Instanced floor, apartment and balcony geometry plus instanced site details
+
+The `/projects` index links to 13 working project pages. Sky Gardens has the
+full inventory; other pages show their sample story and related listings
+without inventing dead-end actions.
+
+Inventory generation lives in `src/data/inventory.ts`. It is deterministic and
+contains no random values, so IDs, prices and availability are stable across
+reloads and server/client renders. Phase 04 should reuse these exact IDs.
 
 ## Run locally
 

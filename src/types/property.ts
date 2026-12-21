@@ -20,7 +20,19 @@ export type ListingStatus = "available" | "under-offer" | "sold";
 
 export type ProjectStatus = "planned" | "under-construction" | "ready-to-move";
 
-export type UnitStatus = "available" | "reserved" | "sold";
+export type UnitStatus = "available" | "reserved" | "sold" | "unavailable";
+
+export type TowerCode = "A" | "B" | "C";
+
+export type FacingDirection =
+  | "East"
+  | "West"
+  | "North"
+  | "South"
+  | "North-East"
+  | "North-West"
+  | "South-East"
+  | "South-West";
 
 export type RoomType =
   | "living"
@@ -161,6 +173,38 @@ export interface Room {
   /** Optional display dimensions, for example `14 ft × 18 ft`. */
   dimensions?: string;
   isDemo: boolean;
+}
+
+export interface InventoryTower {
+  id: EntityId;
+  projectId: EntityId;
+  code: TowerCode;
+  name: string;
+  totalFloors: number;
+  unitsPerFloor: number;
+  /** Display order in the 3D masterplan. */
+  position: [number, number];
+  isDemo: boolean;
+}
+
+/**
+ * A deterministic apartment in the Phase 03 inventory.
+ *
+ * Extends the shared Unit shape so the existing floor-plan and interior
+ * dialogs can be reused without duplicating business logic.
+ */
+export interface InventoryUnit extends Unit {
+  /** Stable human-readable ID, for example `A-12-03`. */
+  id: EntityId;
+  towerCode: TowerCode;
+  floorNumber: number;
+  /** 1–4 within the floor. */
+  sequence: number;
+  configuration: string;
+  carpetAreaSqft: number;
+  builtUpAreaSqft: number;
+  facing: FacingDirection;
+  interiorImage: ListingImage;
 }
 
 export interface LocalSaveReceipt {
