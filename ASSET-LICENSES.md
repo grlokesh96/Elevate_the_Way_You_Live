@@ -140,6 +140,25 @@ native download links. The master plans are original vector drawings with
 fictional titles, schematic blocks, planting, roads and water features. They
 are not architectural, sanctioned or survey drawings.
 
+## Phase 05 dimensioned floor-plan assets
+
+All Phase 05 plans are original procedural assets generated from the
+`src/data/floor-plans.ts` room model. No external drawings, CAD files, fonts,
+textures or furniture models are used.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `src/data/floor-plans.ts` | Original dimensioned room rectangles for six layouts | Project-owned original code and data |
+| `src/components/floor-plans/floor-plan-2d.tsx` | Original SVG renderer, dimensions, room labels and 2D furniture symbols | Project-owned original code |
+| `src/components/3d/floor-plan-3d.tsx` | Original Three.js walls, floors, lighting and procedural furniture | Project-owned original code |
+| `src/lib/floor-plan-geometry.ts` | Original shared 2D/3D coordinate derivation | Project-owned original code |
+| Lucide icons in the plan UI | ISC, as listed above | https://lucide.dev |
+
+The 2D furniture symbols are simple SVG shapes drawn in code. The 3D furniture
+is procedural boxes, cylinders and materials created in Three.js. Both are
+driven by the same room model and are fictional design illustrations, not
+construction documents, measured surveys or approved plans.
+
 The catalogue reuses existing original raster images. It does not add stock
 photography, remote image URLs, external map imagery, fake registration
 numbers or real contact details.

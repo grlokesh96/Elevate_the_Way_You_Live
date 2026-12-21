@@ -40,6 +40,10 @@ describe("SiteHeader", () => {
       "href",
       "/explore-3d",
     );
+    expect(screen.getByRole("link", { name: "Floor Plans" })).toHaveAttribute(
+      "href",
+      "/floor-plans",
+    );
     expect(screen.getByRole("link", { name: "About Us" })).toHaveAttribute(
       "href",
       "/about",
