@@ -3,28 +3,29 @@
 **Elevate the Way You Live.**
 
 Elevora is a fictional luxury real estate website for Hyderabad, India. This
-repository contains **Phase 01 of 10**: the brand foundation, responsive
-navigation shell, shared property data model, a working home page, an about
-page, and clearly marked draft legal pages.
+repository contains the Phase 01 foundation plus **Phase 02 of 10**: an
+interactive 3D homepage, 12 demo listings, in-page property search, local-only
+enquiry receipts, a procedural featured project, amenities, a free-compatible
+map, and the full editorial homepage.
 
 > **Demonstration only.** Every residence, project, tower, floor, unit, room,
-> price, dimension, image and contact detail is fictional. Nothing on the site
-> is a real property listing, offer or investment recommendation.
+> price, dimension, image, testimonial and contact detail is fictional. Nothing
+> on the site is a real property listing, offer or investment recommendation.
 
-## Phase 01 routes
+## Routes
 
 | Route | Status |
 | --- | --- |
-| `/` | Working home page with a fictional demonstration collection |
-| `/about` | Working brand story and design principles |
+| `/` | Interactive 3D homepage, 12-listing search, featured properties, project showcase, amenities, map, gallery, FAQ and local forms |
+| `/about` | Brand story and design principles |
 | `/privacy-policy` | Clearly marked draft privacy policy |
 | `/terms` | Clearly marked draft terms of use |
 | Any unknown URL | Branded 404 page with working recovery links |
 
-Future navigation destinations — Properties, Projects, Virtual Tour, Contact
-Us, Wishlist, Login and Schedule a Visit — are intentionally **hidden** until
-their pages work. The `View Residences` calls to action link to the working
-`/#residences` section on the home page. No visible control is a dead `#` link.
+Future routes — Properties, Projects, Virtual Tour, Contact Us, Wishlist, Login
+and Schedule a Visit — remain hidden until their pages work. Homepage calls to
+action use real in-page destinations such as `/#properties`, `/#project-3d`,
+`/#amenities`, `/#location` and `/#contact`. No visible control is a dead link.
 
 ## Run locally
 
@@ -38,14 +39,9 @@ npm run dev
 Open http://localhost:3000. No API keys, Supabase account, paid service or
 external credentials are required.
 
-The local demo is fully static. PostgreSQL is only used by the existing
-platform healthcheck at `GET /api/health`; to enable it locally, copy
-`.env.example` to `.env` and point `DATABASE_URL` at a local PostgreSQL
-instance.
-
-```bash
-cp .env.example .env   # optional, only needed for /api/health
-```
+The local demo is fully static and client-side. PostgreSQL is only used by the
+platform healthcheck at `GET /api/health`; copy `.env.example` to `.env` if you
+want to run it locally. The project builds successfully with no `.env` file.
 
 ## Scripts
 
@@ -59,77 +55,107 @@ cp .env.example .env   # optional, only needed for /api/health
 | `npm test` | Run the Vitest suite once |
 | `npm run test:watch` | Run Vitest in watch mode |
 
-## Technology
+## Phase 02 homepage
 
-- Next.js 16 App Router, React 19 and strict TypeScript
-- Tailwind CSS 4 with the Elevora colour and typography tokens
-- shadcn/ui conventions and Lucide React icons
-- Self-hosted Cormorant Garamond and Inter fonts
-- Vitest, Testing Library and jsdom for tests
-- Drizzle ORM and PostgreSQL retained for the platform healthcheck
+- **Cinematic 3D hero:** procedural residential tower, balconies, glass, pool,
+  trees, landscaped gardens, sunset environment, reflections, soft shadows,
+  mouse parallax, drag orbit, scroll-driven camera movement, day/night toggle,
+  pause controls, camera reset and a lightweight poster while loading.
+- **No-WebGL fallback:** a clear static architectural preview and full access
+  to search, forms and property details.
+- **Search:** 12 fictional listings filtered by text, location, type, budget,
+  bedrooms, area, construction status, possession and amenities.
+- **Property cards:** image galleries, local wishlist, comparison up to three
+  homes, detail previews, and procedural 3D previews.
+- **Featured 3D project:** tower, floor and apartment selection, availability,
+  pricing, room-by-room interiors, generated concept floor plans, and local
+  site-visit receipts.
+- **Amenities and location:** 12 visual amenity stories and a MapLibre map using
+  free OpenStreetMap tiles, with a working schematic fallback.
+- **Editorial homepage:** developments, about, philosophy, gallery, fictional
+  testimonials, FAQ, local contact form, local newsletter and premium footer.
+- **Motion:** GSAP/ScrollTrigger reveals and statistics, Motion transitions,
+  Lenis smooth scrolling, reduced-motion support and no scroll hijacking.
 
-Three.js, React Three Fiber, GSAP, Lenis, Motion, Zustand, Photo Sphere Viewer,
-MapLibre, Supabase, React Hook Form and Zod remain candidates for later phases
-where their features are needed. They are not installed in Phase 01, keeping the
-foundation lean and the local demo free of external dependencies.
+## Local-only forms and receipts
+
+Enquiry, site-visit and newsletter forms are validated with React Hook Form and
+Zod. Valid submissions are saved to `localStorage` and produce a local-save
+receipt with a reference. Nothing is transmitted to a server, developer,
+broker or third party.
+
+Wishlist and compare selections also use local browser storage. They are not
+synced to an account.
 
 ## Shared property model and stable IDs
 
 `src/types/property.ts` defines `Listing`, `Project`, `Tower`, `Floor`, `Unit`
-and `Room`, plus supporting category, status, location and image types.
+and `Room`, plus amenities, coordinates, statuses and local receipt types.
 
-All entities use deterministic string IDs such as
-`listing-aurum-sky-1204` and `unit-aurum-sky-a-1204`. Demo records in
-`src/data/demo-data.ts` are canonical: a future `supabase/seed.sql` must reuse
-these exact IDs, and Supabase queries must map rows back into the same shared
-types. This keeps relationships stable when the data source changes from the
-local demo to Supabase.
+The 12 listings in `src/data/demo-data.ts` are the single source of truth for
+the homepage search, featured cards and future property routes. IDs such as
+`listing-aurum-sky-1204` and `unit-aurum-sky-a-1204` remain canonical from
+Phase 01 and must be reused verbatim by future Supabase seeds.
 
-All demo records are marked `isDemo: true`. Prices are stored as integer Indian
-Rupees (`priceInr`) and areas as square feet (`areaSqft`). Formatting helpers
-live in `src/lib/utils.ts`.
+## Reusable 3D architecture
+
+No downloaded models or external image URLs are required. The procedural
+building system lives in `src/components/3d`:
+
+- `building-specs.ts` — shared tower layouts and unit markers
+- `elevora-building.tsx` — reusable tower, glass, balcony and floor geometry
+- `scene-environment.tsx` — lighting, landscape, pool and trees
+- `hero-camera-rig.tsx` — parallax, drag and scroll camera
+- `hero-scene.tsx`, `project-scene.tsx`, `property-scene.tsx` — three uses of
+  the same building geometry
+
+Phase 03 can import `ElevoraBuilding`, `BuildingTowerSpec` and these scene
+helpers instead of rebuilding the geometry.
 
 ## Project structure
 
 ```text
-public/
-  images/                 Original, locally stored architectural imagery
+public/images/               Original, locally stored architectural imagery
 src/
-  app/                    App Router pages, metadata, icon and global styles
-    about/
-    privacy-policy/
-    terms/
+  app/                       App Router pages and global styles
   components/
-    layout/               Header, footer, logo, containers and policy layout
-    properties/           Demonstration listing presentation
-    ui/                   shadcn/ui button primitive
-  constants/              Brand, navigation and category definitions
-  data/                   Fictional demo data and selectors
-  lib/                    Shared utilities and INR/sq-ft formatting
-  types/                  Shared property domain types
-tests/                    Data integrity, navigation and footer tests
-ASSET-LICENSES.md         Asset provenance and licence register
+    3d/                      Procedural building, scenes and WebGL detection
+    animations/              GSAP, Motion and Lenis primitives
+    forms/                   Local enquiry and newsletter forms
+    home/                    Homepage sections, map and dialogs
+    layout/                  Header, footer, logo and policy layout
+    properties/              Property cards and preview dialog
+    ui/                      Button, dialog, form and checkbox primitives
+  constants/                 Brand, navigation, amenities and statuses
+  data/                      12 listings, project graph and editorial content
+  hooks/                     Reduced-motion and hydration-safe hooks
+  lib/                       Search, validation, receipts and utilities
+  store/                     Zustand wishlist and compare persistence
+  types/                     Shared property domain types
+tests/                       Data, search, forms, navigation and footer tests
+ASSET-LICENSES.md            Asset provenance and licence register
 ```
 
-Feature folders such as `components/3d`, `features`, `hooks`, `services`,
-`store`, `supabase` and `tests` will be introduced only when the phase that
-needs them is implemented.
+## Technology
+
+Next.js 16, React 19, strict TypeScript, Tailwind CSS 4, Three.js, React Three
+Fiber, Drei, GSAP, ScrollTrigger, Motion, Lenis, MapLibre GL JS, Zustand, React
+Hook Form, Zod, shadcn/ui conventions, Lucide React and self-hosted fonts.
+Drizzle ORM and PostgreSQL remain available only for the healthcheck.
 
 ## Accessibility and quality
 
-- Skip link, semantic landmarks and one `main` landmark per page
-- Visible champagne-gold keyboard focus treatment
-- Mobile menu with `aria-expanded`, `aria-controls`, Escape to close, focus
-  restoration and a keyboard focus trap
-- Responsive layouts and reduced-motion support
-- Locally hosted fonts and images, with no third-party runtime requests
-- Branded not-found handling for unknown URLs
+- Skip link, semantic landmarks, keyboard focus and reduced-motion support
+- Mobile navigation with focus trap, Escape close and focus restoration
+- Accessible dialogs, tabs, forms, error messages and live result counts
+- Pause controls for 3D animation and a no-WebGL static fallback
+- No paid services, external model dependencies or remote image hotlinks
 
 ## Licence and asset provenance
 
-See [ASSET-LICENSES.md](./ASSET-LICENSES.md) for the full register of original
-assets, fonts, icons and interface primitives. No paid or unlicensed media is
-used.
+See [ASSET-LICENSES.md](./ASSET-LICENSES.md) for the complete register of
+original assets, fonts, icons, libraries, and the OpenStreetMap map data
+attribution. No paid or unlicensed media is used.
 
 ## Scope boundaries
 

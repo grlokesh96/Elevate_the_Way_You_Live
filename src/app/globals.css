@@ -51,6 +51,111 @@ body {
   }
 }
 
+@keyframes elevora-loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  55% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes elevora-scroll {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(300%);
+    opacity: 0;
+  }
+}
+
+@keyframes elevora-dialog-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes elevora-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.elevora-loading-line {
+  animation: elevora-loading 1.7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.elevora-scroll-dot {
+  animation: elevora-scroll 2.2s ease-in-out infinite;
+}
+
+[data-state="open"].elevora-dialog-content {
+  animation: elevora-dialog-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.elevora-map-marker {
+  width: 16px;
+  height: 16px;
+  border: 2px solid #0b0b0b;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 180ms ease;
+}
+
+.elevora-map-marker:hover,
+.elevora-map-marker:focus-visible {
+  transform: scale(1.35);
+  outline: 2px solid #c8a96b;
+  outline-offset: 2px;
+}
+
+.maplibregl-popup-content {
+  border-radius: 0;
+  background: #0b0b0b;
+  color: #f8f5ef;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.6;
+  padding: 12px 16px;
+}
+
+.maplibregl-popup-content strong {
+  color: #c8a96b;
+  font-weight: 500;
+}
+
+.maplibregl-popup-tip {
+  border-top-color: #0b0b0b !important;
+  border-bottom-color: #0b0b0b !important;
+}
+
+.maplibregl-ctrl-group {
+  border-radius: 0 !important;
+  background: #0b0b0b !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+}
+
+.maplibregl-ctrl-group button {
+  filter: invert(1) sepia(0.2);
+}
+
 .animate-elevora-rise {
   animation: elevora-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }

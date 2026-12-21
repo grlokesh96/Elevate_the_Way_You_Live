@@ -1,0 +1,39 @@
+"use client";
+
+import Lenis from "lenis";
+import { useEffect } from "react";
+
+import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+
+/**
+ * Subtle smooth scrolling without scroll hijacking.
+ * Native wheel, touch, keyboard and anchor navigation remain available.
+ */
+export function SmoothScroll() {
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    if (reducedMotion) return;
+
+    const lenis = new Lenis({
+      duration: 1.05,
+      smoothWheel: true,
+      syncTouch: false,
+      anchors: true,
+    });
+
+    let frame = 0;
+    const raf = (time: number) => {
+      lenis.raf(time);
+      frame = requestAnimationFrame(raf);
+    };
+    frame = requestAnimationFrame(raf);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      lenis.destroy();
+    };
+  }, [reducedMotion]);
+
+  return null;
+}
