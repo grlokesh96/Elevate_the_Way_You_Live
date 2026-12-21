@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { resolveFloorPlanIdForListing } from "@/data/floor-plans";
 import { useMounted } from "@/hooks/use-reduced-motion";
 import { getFloorPlanLink } from "@/lib/floor-plan-context";
+import { getVirtualTourLink } from "@/lib/virtual-tour-links";
 import type { Listing, ListingDetail, Room, Unit } from "@/types";
 
 const PropertyScene = dynamic(
@@ -144,6 +145,24 @@ export function PropertyExperiences({
               >
                 <Layers3 aria-hidden="true" className="h-4 w-4" />
                 Interactive plan studio
+              </Link>
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="w-full border-midnight/25 text-midnight hover:border-champagne hover:text-midnight"
+            >
+              <Link
+                href={getVirtualTourLink({
+                  unitId: listing.id,
+                  layoutId: resolveFloorPlanIdForListing(
+                    listing.bedrooms,
+                    listing.category,
+                  ),
+                })}
+              >
+                <Play aria-hidden="true" className="h-4 w-4" />
+                Virtual interior tour
               </Link>
             </Button>
             {detail.supports3d ? (

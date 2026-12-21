@@ -116,7 +116,8 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
     depth: 32,
     levels: 1,
     rooms: [
-      room("living", "Living & Dining", "living", 0, 0, 20, 15, 0, false),
+      room("living", "Living & Dining", "living", 0, 0, 20, 11, 0, false),
+      room("foyer", "Entrance Foyer", "living", 0, 11, 20, 4, 0, false),
       room("kitchen", "Kitchen", "kitchen", 20, 0, 14, 10),
       room("utility", "Utility", "utility", 20, 10, 14, 5),
       room("bedroom-1", "Primary Bedroom", "bedroom", 0, 15, 15, 17),
@@ -126,7 +127,7 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
       room("bathroom-2", "Bathroom Two", "bathroom", 27, 23, 7, 9),
     ],
     doors: [
-      door("entry", "living", 18, 15, 3.5, "horizontal"),
+      door("entry", "foyer", 18, 15, 3.5, "horizontal"),
       door("bedroom-1-door", "bedroom-1", 15, 23, 3, "vertical"),
       door("bedroom-2-door", "bedroom-2", 21, 27, 3, "horizontal"),
       door("bathroom-1-door", "bathroom-1", 30.5, 23, 2.75, "horizontal"),
@@ -152,7 +153,8 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
     depth: 34,
     levels: 1,
     rooms: [
-      room("living", "Living & Dining", "living", 0, 0, 22, 16, 0, false),
+      room("living", "Living & Dining", "living", 0, 0, 22, 12, 0, false),
+      room("foyer", "Entrance Foyer", "living", 0, 12, 22, 4, 0, false),
       room("kitchen", "Kitchen", "kitchen", 22, 0, 16, 10),
       room("utility", "Utility", "utility", 22, 10, 16, 6),
       room("bedroom-1", "Primary Bedroom", "bedroom", 0, 16, 13, 18),
@@ -164,7 +166,7 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
       room("bathroom-3", "Family Bathroom", "bathroom", 34, 27, 4, 7),
     ],
     doors: [
-      door("entry", "living", 20, 16, 3.5, "horizontal"),
+      door("entry", "foyer", 20, 16, 3.5, "horizontal"),
       door("bedroom-1-door", "bedroom-1", 13, 24, 3, "vertical"),
       door("bedroom-2-door", "bedroom-2", 19, 27, 3, "horizontal"),
       door("bedroom-3-door", "bedroom-3", 31.5, 27, 3, "horizontal"),
@@ -193,7 +195,8 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
     depth: 36,
     levels: 1,
     rooms: [
-      room("living", "Living & Dining", "living", 0, 0, 24, 16, 0, false),
+      room("living", "Living & Dining", "living", 0, 0, 24, 12, 0, false),
+      room("foyer", "Entrance Foyer", "living", 0, 12, 24, 4, 0, false),
       room("kitchen", "Kitchen", "kitchen", 24, 0, 18, 10),
       room("utility", "Utility", "utility", 24, 10, 18, 6),
       room("bedroom-1", "Primary Bedroom", "bedroom", 0, 16, 14, 20),
@@ -206,7 +209,7 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
       room("study", "Study", "study", 36, 30, 6, 6),
     ],
     doors: [
-      door("entry", "living", 22, 16, 4, "horizontal"),
+      door("entry", "foyer", 22, 16, 4, "horizontal"),
       door("bedroom-1-door", "bedroom-1", 14, 25, 3, "vertical"),
       door("bedroom-2-door", "bedroom-2", 20, 28, 3, "horizontal"),
       door("bedroom-3-door", "bedroom-3", 31, 28, 3, "horizontal"),
@@ -285,7 +288,8 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
     depth: 38,
     levels: 2,
     rooms: [
-      room("living", "Grand Living", "living", 0, 0, 26, 18, 0, false),
+      room("living", "Grand Living", "living", 0, 0, 26, 14, 0, false),
+      room("foyer", "Entrance Foyer", "living", 0, 14, 26, 4, 0, false),
       room("dining", "Dining Salon", "dining", 26, 0, 18, 11, 0, false),
       room("kitchen", "Chef's Kitchen", "kitchen", 26, 11, 18, 7),
       room("bedroom-1", "Primary Bedroom", "bedroom", 0, 18, 16, 20),
@@ -303,7 +307,7 @@ export const floorPlanLayouts: DimensionedFloorPlan[] = [
       room("pool-terrace", "Pool Terrace", "terrace", 26, 20, 18, 18, 1, false),
     ],
     doors: [
-      door("entry", "living", 24, 18, 4, "horizontal"),
+      door("entry", "foyer", 24, 18, 4, "horizontal"),
       door("bedroom-1-door", "bedroom-1", 16, 28, 3, "vertical"),
       door("bedroom-2-door", "bedroom-2", 22, 30, 3, "horizontal"),
       door("study-door", "study", 22, 38, 3, "horizontal"),
