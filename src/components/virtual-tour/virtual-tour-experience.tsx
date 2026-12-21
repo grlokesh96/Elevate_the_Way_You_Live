@@ -20,6 +20,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { TourMiniMap } from "@/components/virtual-tour/tour-mini-map";
 import { TourCustomizer } from "@/components/virtual-tour/tour-customizer";
 import { Button } from "@/components/ui/button";
+import { useOptionalAuth } from "@/components/auth/auth-provider";
+import { getAccountGateway } from "@/services/account";
 import { detectWebGL } from "@/components/3d/webgl";
 import { demoFloorPlanLayouts, getFloorPlanOrDefault } from "@/data/floor-plans";
 import { useMounted } from "@/hooks/use-reduced-motion";
@@ -78,6 +80,7 @@ export function VirtualTourExperience({
   const [autoRotate, setAutoRotate] = useState(false);
   const [fullscreen, setFullscreen] = useState(false);
   const [saveNotice, setSaveNotice] = useState("");
+  const auth = useOptionalAuth();
   const viewportRef = useRef<HTMLDivElement>(null);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
 
@@ -183,6 +186,23 @@ export function VirtualTourExperience({
     resetPreferences(propertyKey, layoutId);
     setComparisonMode("single");
     setSaveNotice("Customization reset to the original finishes.");
+  };
+
+  const saveToAccount = async () => {
+    if (!auth?.session) return;
+    try {
+      await getAccountGateway().saveInteriorConfiguration(auth.session.user.id, {
+        propertyKey,
+        layoutId,
+        wallColor: preferences.wallColor,
+        flooring: preferences.flooring,
+        furnitureStyle: preferences.furnitureStyle,
+        lighting: preferences.lighting,
+      });
+      setSaveNotice("Configuration saved to your account.");
+    } catch {
+      setSaveNotice("Unable to save the configuration. Please try again.");
+    }
   };
 
   // "Before" always represents the original demonstration finishes; "after"
@@ -581,6 +601,19 @@ export function VirtualTourExperience({
                 )
               }
             />
+            {auth?.session ? (
+              <Button
+                type="button"
+                className="mt-4 w-full"
+                onClick={() => void saveToAccount()}
+              >
+                Save configuration to account
+              </Button>
+            ) : (
+              <Button asChild variant="outline" className="mt-4 w-full">
+                <Link href="/login">Sign in to save to account</Link>
+              </Button>
+            )}
             {saveNotice ? (
               <p
                 role="status"

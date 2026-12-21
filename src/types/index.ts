@@ -48,3 +48,20 @@ export type {
   VirtualTourPreferences,
   WallColorId,
 } from "./virtual-tour";
+export type {
+  AccountBooking,
+  AccountData,
+  AccountEmiCalculation,
+  AccountEnquiry,
+  AccountGateway,
+  AccountInteriorConfiguration,
+  AuthGateway,
+  AuthProvider,
+  AuthResult,
+  AuthSession,
+  Profile,
+  ProfileUpdateInput,
+  SignInInput,
+  SignUpInput,
+  UserRole,
+} from "./auth";

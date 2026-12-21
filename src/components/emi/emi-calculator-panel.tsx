@@ -7,6 +7,8 @@ import { useMemo, useState } from "react";
 import { Input, Select } from "@/components/ui/form-controls";
 import { Label } from "@/components/ui/form-primitives";
 import { Button } from "@/components/ui/button";
+import { useOptionalAuth } from "@/components/auth/auth-provider";
+import { getAccountGateway } from "@/services/account";
 import { demoListings, getListingById } from "@/data";
 import {
   buildAmortizationSchedule,
@@ -189,6 +191,8 @@ export function EmiCalculatorPanel({
   );
   const [scheduleYear, setScheduleYear] = useState("1");
   const [downPaymentPercent, setDownPaymentPercent] = useState("20");
+  const [saveNotice, setSaveNotice] = useState("");
+  const auth = useOptionalAuth();
 
   const numeric = {
     propertyPrice: toNumber(propertyPrice),
@@ -304,6 +308,33 @@ export function EmiCalculatorPanel({
     setAnnualRate("8.75");
     setTenureYears("20");
     setScheduleYear("1");
+  };
+
+  const saveCalculation = async () => {
+    if (!auth?.session) {
+      setSaveNotice("Sign in to save this estimate to your account.");
+      return;
+    }
+    if (!validation.valid) {
+      setSaveNotice("Correct the highlighted inputs before saving.");
+      return;
+    }
+    try {
+      await getAccountGateway().saveEmiCalculation(auth.session.user.id, {
+        propertyKey: selectedListingId || null,
+        propertyPrice: numeric.propertyPrice,
+        downPayment: numeric.downPayment,
+        loanAmount: numeric.loanAmount,
+        annualRate: numeric.annualRate,
+        tenureYears: numeric.tenureYears,
+        monthlyEmi: result.monthlyEmi,
+        totalInterest: result.totalInterest,
+        totalPayment: result.totalPayment,
+      });
+      setSaveNotice("Estimate saved to your account.");
+    } catch {
+      setSaveNotice("Unable to save the estimate. Please try again.");
+    }
   };
 
   const downloadSchedule = () => {
@@ -699,11 +730,32 @@ export function EmiCalculatorPanel({
           values. Results are estimates only and exclude taxes, registration,
           insurance, fees and lender-specific terms.
         </p>
-        <Button type="button" variant="outline" onClick={reset}>
-          <RotateCcw aria-hidden="true" className="h-4 w-4" />
-          Reset calculator
-        </Button>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          {auth?.session ? (
+            <Button
+              type="button"
+              variant="dark"
+              onClick={() => void saveCalculation()}
+            >
+              Save calculation
+            </Button>
+          ) : (
+            <Button asChild variant="dark">
+              <Link href="/login">Sign in to save</Link>
+            </Button>
+          )}
+          <Button type="button" variant="outline" onClick={reset}>
+            <RotateCcw aria-hidden="true" className="h-4 w-4" />
+            Reset calculator
+          </Button>
+        </div>
       </div>
+
+      {saveNotice ? (
+        <p role="status" className="mt-4 text-xs leading-6 text-charcoal/65">
+          {saveNotice}
+        </p>
+      ) : null}
 
       {selectedListingId ? (
         <p className="mt-4 text-xs text-stone">

@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
+import { useOptionalAuth } from "@/components/auth/auth-provider";
 import { Input, Select, Textarea } from "@/components/ui/form-controls";
 import { Checkbox, Label } from "@/components/ui/form-primitives";
 import { demoListings } from "@/data";
@@ -16,6 +17,7 @@ import {
   type EnquiryMode,
 } from "@/lib/enquiry-events";
 import { formatReceiptDate, saveLocalReceipt } from "@/lib/local-receipts";
+import { getAccountGateway } from "@/services/account";
 import {
   enquirySchema,
   newsletterSchema,
@@ -104,6 +106,7 @@ export function EnquiryForm({
   const [mode, setMode] = useState<EnquiryMode>(initialMode);
   const [listingId, setListingId] = useState(initialListingId);
   const [receipt, setReceipt] = useState<LocalSaveReceipt | null>(null);
+  const auth = useOptionalAuth();
 
   const {
     register,
@@ -350,13 +353,32 @@ export function NewsletterForm() {
     resolver: zodResolver(newsletterSchema),
   });
 
+  const auth = useOptionalAuth();
+
   const onSubmit = (values: NewsletterFormValues) => {
+    const summary = "Elevora demonstration journal · Local subscription";
     const saved = saveLocalReceipt({
       kind: "newsletter",
       name: values.name,
       email: values.email,
-      summary: "Elevora demonstration journal · Local subscription",
+      summary,
+      userId: auth?.session?.user.id,
     });
+
+    if (auth?.session) {
+      void getAccountGateway()
+        .saveEnquiry(auth.session.user.id, {
+          reference: saved.reference,
+          name: values.name,
+          email: values.email,
+          summary,
+          status: "local",
+        })
+        .catch(() => {
+          // The local receipt is still available in this browser.
+        });
+    }
+
     setReceipt(saved);
   };
 
