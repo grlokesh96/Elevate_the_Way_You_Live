@@ -2,8 +2,10 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  ArrowRight,
   Box,
   CalendarDays,
   ChevronLeft,
@@ -49,6 +51,7 @@ const STATUS_STYLES: Record<UnitStatus, string> = {
   available: "border-champagne/50 bg-champagne/10 text-midnight",
   reserved: "border-stone/50 bg-stone/10 text-charcoal",
   sold: "border-midnight/15 bg-midnight/5 text-stone line-through",
+  unavailable: "border-midnight/10 bg-midnight/5 text-stone",
 };
 
 export function FeaturedProject() {
@@ -124,10 +127,18 @@ export function FeaturedProject() {
               title="The Aurum Sky Residences."
               description="Rotate the fictional twin-tower development, select a tower and floor, then explore availability, pricing, interiors and concept floor plans."
             />
-            <p className="max-w-xs border-l-2 border-champagne pl-5 text-xs leading-6 text-ivory/55">
-              Concept architecture and sample availability. Nothing here is a
-              booking, reservation or offer.
-            </p>
+            <div className="max-w-xs">
+              <p className="border-l-2 border-champagne pl-5 text-xs leading-6 text-ivory/55">
+                Concept architecture and sample availability. Nothing here is a
+                booking, reservation or offer.
+              </p>
+              <Button asChild className="mt-6">
+                <Link href="/explore-3d?tower=A&floor=12&unit=A-12-03">
+                  Open Sky Gardens explorer
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </Reveal>
 

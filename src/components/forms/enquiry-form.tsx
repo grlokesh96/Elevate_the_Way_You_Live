@@ -85,13 +85,24 @@ export function LocalReceiptCard({
   );
 }
 
+export interface EnquiryContextOption {
+  value: string;
+  label: string;
+}
+
 export function EnquiryForm({
   initialMode = "enquiry",
+  initialListingId = "",
+  initialMessage = "",
+  contextOption = null,
 }: {
   initialMode?: EnquiryMode;
+  initialListingId?: string;
+  initialMessage?: string;
+  contextOption?: EnquiryContextOption | null;
 }) {
   const [mode, setMode] = useState<EnquiryMode>(initialMode);
-  const [listingId, setListingId] = useState("");
+  const [listingId, setListingId] = useState(initialListingId);
   const [receipt, setReceipt] = useState<LocalSaveReceipt | null>(null);
 
   const {
@@ -108,7 +119,7 @@ export function EnquiryForm({
       email: "",
       phone: "",
       preferredDate: "",
-      message: "",
+      message: initialMessage,
       consent: false,
     },
   });
@@ -239,6 +250,11 @@ export function EnquiryForm({
               className="mt-2"
             >
               <option value="">General Elevora enquiry</option>
+              {contextOption ? (
+                <option value={contextOption.value}>
+                  {contextOption.label}
+                </option>
+              ) : null}
               {demoListings.map((listing) => (
                 <option key={listing.id} value={listing.id}>
                   {listing.title}
