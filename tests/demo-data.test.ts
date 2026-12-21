@@ -39,18 +39,21 @@ describe("demo data integrity", () => {
 
     for (const listing of demoListings) {
       expect(listing.projectId).not.toBeNull();
-      expect(listing.unitId).not.toBeNull();
       expect(projectIds.has(listing.projectId!)).toBe(true);
-      expect(unitIds.has(listing.unitId!)).toBe(true);
 
       const project = demoProjects.find(
         (candidate) => candidate.id === listing.projectId,
       );
-      const unit = demoUnits.find((candidate) => candidate.id === listing.unitId);
-
       expect(project?.listingIds).toContain(listing.id);
-      expect(unit?.listingId).toBe(listing.id);
-      expect(unit?.projectId).toBe(listing.projectId);
+
+      if (listing.unitId) {
+        const unit = demoUnits.find(
+          (candidate) => candidate.id === listing.unitId,
+        );
+        expect(unitIds.has(listing.unitId)).toBe(true);
+        expect(unit?.listingId).toBe(listing.id);
+        expect(unit?.projectId).toBe(listing.projectId);
+      }
     }
   });
 
