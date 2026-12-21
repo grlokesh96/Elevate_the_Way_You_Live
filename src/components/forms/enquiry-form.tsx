@@ -6,6 +6,8 @@ import { CalendarDays, Check, Mail, Send } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 
+import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
 import { useOptionalAuth } from "@/components/auth/auth-provider";
 import { Input, Select, Textarea } from "@/components/ui/form-controls";
@@ -332,6 +334,12 @@ export function EnquiryForm({
             )}
             {mode === "visit" ? "Save visit request" : "Save local enquiry"}
           </Button>
+          <Button asChild variant="outline">
+            <Link href="/schedule-visit">
+              <CalendarDays aria-hidden="true" className="h-4 w-4" />
+              Book a time slot
+            </Link>
+          </Button>
           <p className="text-[10px] uppercase tracking-[0.18em] text-stone">
             Local-save receipt only · Nothing transmitted
           </p>
@@ -445,10 +453,15 @@ export function NewsletterForm() {
       {errors.consent ? (
         <p className="mt-2 text-xs text-[#9b4d45]">{errors.consent.message}</p>
       ) : null}
-      <Button type="submit" variant="dark" className="mt-6">
-        <Mail aria-hidden="true" className="h-4 w-4" />
-        Save local subscription
-      </Button>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+        <Button type="submit" variant="dark">
+          <Mail aria-hidden="true" className="h-4 w-4" />
+          Save local subscription
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/schedule-visit">Schedule a visit</Link>
+        </Button>
+      </div>
     </form>
   );
 }

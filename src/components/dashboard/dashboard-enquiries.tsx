@@ -67,9 +67,14 @@ export function DashboardEnquiries() {
             title="No enquiries yet"
             description="Ask about a fictional residence or save a demonstration site-visit request. It will appear here and on your dashboard."
             action={
+              <div className="flex flex-col gap-3 sm:flex-row">
               <Button asChild variant="dark">
-                <Link href="/#contact">Open local enquiry form</Link>
+                <Link href="/contact">Open local enquiry form</Link>
               </Button>
+              <Button asChild variant="outline">
+                <Link href="/schedule-visit">Schedule a visit</Link>
+              </Button>
+            </div>
             }
           />
         ) : (

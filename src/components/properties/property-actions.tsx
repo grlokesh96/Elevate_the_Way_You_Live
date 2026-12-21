@@ -1,6 +1,7 @@
 "use client";
 
 import { CalendarDays, Mail, Phone, UserRound } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
 import { EnquiryForm } from "@/components/forms/enquiry-form";
@@ -111,11 +112,12 @@ function ListingDialog({
 
 export function ScheduleVisitButton({ listing }: { listing: Listing }) {
   return (
-    <ListingDialog
-      listing={listing}
-      mode="visit"
-      triggerLabel="Schedule a visit"
-    />
+    <Button asChild variant="dark" className="w-full">
+      <Link href={`/schedule-visit?property=${encodeURIComponent(listing.id)}`}>
+        <CalendarDays aria-hidden="true" className="h-4 w-4" />
+        Schedule a visit
+      </Link>
+    </Button>
   );
 }
 

@@ -1,3 +1,5 @@
+"use client";
+
 import { ArrowDownRight } from "lucide-react";
 import Link from "next/link";
 
@@ -5,10 +7,12 @@ import { Reveal } from "@/components/animations/reveal";
 import { Container, SectionHeading } from "@/components/layout/container";
 import { PropertyCard } from "@/components/properties/property-card";
 import { Button } from "@/components/ui/button";
-import { getFeaturedListings } from "@/data";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 
 export function FeaturedPropertiesSection() {
-  const featured = getFeaturedListings();
+  const featured = useAdminDataStore((state) => state.properties).filter(
+    (listing) => listing.featured,
+  );
 
   return (
     <section
@@ -21,7 +25,7 @@ export function FeaturedPropertiesSection() {
             <SectionHeading
               eyebrow="Featured properties"
               title="Residences of quiet distinction."
-              description="A curated selection from the 15 fictional Elevora listings, with galleries, local wishlists, comparison and procedural 3D previews."
+              description="A curated selection from the fictional Elevora listings, with galleries, local wishlists, comparison and procedural 3D previews."
             />
             <Button asChild variant="dark">
               <Link href="/properties">

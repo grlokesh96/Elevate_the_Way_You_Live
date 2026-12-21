@@ -31,7 +31,14 @@ set local request.jwt.claims = '{"sub":"11111111-1111-1111-1111-111111111111"}';
 insert into public.wishlists (user_id, property_id) values ('11111111-1111-1111-1111-111111111111', 'property-a');
 insert into public.comparisons (user_id, property_id, position) values ('11111111-1111-1111-1111-111111111111', 'property-a', 0);
 insert into public.enquiries (user_id, reference, name, email, summary) values ('11111111-1111-1111-1111-111111111111', 'RLS-A-1', 'Customer A', 'a@example.com', 'A private enquiry');
-insert into public.bookings (user_id, property_id, property_title, preferred_date) values ('11111111-1111-1111-1111-111111111111', 'property-a', 'Property A', current_date + 7);
+insert into public.bookings (
+  user_id, property_id, property_title, preferred_date, reference,
+  customer_name, email, phone, time_slot, visitors, visit_type
+) values (
+  '11111111-1111-1111-1111-111111111111', 'property-a', 'Property A',
+  current_date + 7, 'RLS-A-BOOKING', 'Customer A', 'a@example.com',
+  '+91 90000 00000', '11:00', 2, 'physical'
+);
 insert into public.interior_customizations (user_id, property_key, layout_id, wall_color, flooring, furniture_style, lighting) values ('11111111-1111-1111-1111-111111111111', 'property-a', 'layout-rls', 'ivory', 'italian-marble', 'modern', 'morning');
 insert into public.emi_calculations (user_id, property_id, property_price, down_payment, loan_amount, annual_rate, tenure_years, monthly_emi, total_interest, total_payment) values ('11111111-1111-1111-1111-111111111111', 'property-a', 10000000, 2000000, 8000000, 8.5, 20, 69000, 8500000, 16500000);
 insert into public.recently_viewed (user_id, property_id) values ('11111111-1111-1111-1111-111111111111', 'property-a');

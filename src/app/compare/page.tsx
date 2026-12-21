@@ -19,7 +19,7 @@ import {
   getComparisonUrl,
   isRowDifferent,
 } from "@/lib/compare";
-import { getListingById } from "@/data";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 import { useMounted } from "@/hooks/use-reduced-motion";
 import {
   MAX_COMPARE_ITEMS,
@@ -37,8 +37,9 @@ export default function ComparePage() {
   const clearCompare = useElevoraStore((state) => state.clearCompare);
   const setEmiListing = useElevoraStore((state) => state.setEmiListing);
 
+  const properties = useAdminDataStore((state) => state.properties);
   const listings = compareIds
-    .map((id) => getListingById(id))
+    .map((id) => properties.find((listing) => listing.id === id))
     .filter((listing) => listing !== undefined)
     .slice(0, COMPARE_MAX_ITEMS);
 

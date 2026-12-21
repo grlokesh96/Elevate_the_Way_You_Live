@@ -3,9 +3,8 @@ import Link from "next/link";
 import { ArrowLeft, Box } from "lucide-react";
 
 import { Container, SectionHeading } from "@/components/layout/container";
-import { PropertyCatalogue } from "@/components/properties/property-catalogue";
+import { PublicPropertyCatalogue } from "@/components/properties/public-property-catalogue";
 import { Button } from "@/components/ui/button";
-import { demoListings } from "@/data";
 
 export const metadata: Metadata = {
   title: "Properties",
@@ -57,7 +56,7 @@ export default function PropertiesPage() {
             description="Every property, price, image, configuration and contact detail is fictional. Filter URLs can be shared, and your browser back button restores the same view."
           />
           <div className="mt-12">
-            <PropertyCatalogue listings={demoListings} />
+            <PublicPropertyCatalogue />
           </div>
         </Container>
       </section>

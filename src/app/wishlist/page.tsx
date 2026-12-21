@@ -6,7 +6,7 @@ import { ArrowLeft, Calculator, Columns3, Heart, Trash2 } from "lucide-react";
 import { Container, SectionHeading } from "@/components/layout/container";
 import { PropertyCard } from "@/components/properties/property-card";
 import { Button } from "@/components/ui/button";
-import { getListingById } from "@/data";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 import { getEmiUrl } from "@/lib/compare";
 import { useMounted } from "@/hooks/use-reduced-motion";
 import {
@@ -24,8 +24,9 @@ export default function WishlistPage() {
   const clearWishlist = useElevoraStore((state) => state.clearWishlist);
   const setEmiListing = useElevoraStore((state) => state.setEmiListing);
 
+  const properties = useAdminDataStore((state) => state.properties);
   const listings = wishlistIds
-    .map((id) => getListingById(id))
+    .map((id) => properties.find((listing) => listing.id === id))
     .filter((listing) => listing !== undefined);
 
   return (

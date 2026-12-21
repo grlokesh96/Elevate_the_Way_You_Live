@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Calculator, Check, Columns3, Heart } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { useOptionalAuth } from "@/components/auth/auth-provider";
 import { useMounted } from "@/hooks/use-reduced-motion";
 import { getEmiUrl } from "@/lib/compare";
 import { cn } from "@/lib/utils";
@@ -148,3 +149,19 @@ export function EmiLink({ className }: { className?: string }) {
 }
 
 export default PropertyToolActions;
+export function AdminLink({ className }: { className?: string }) {
+  const auth = useOptionalAuth();
+  if (!auth?.session || auth.profile?.role !== "admin") return null;
+
+  return (
+    <Link
+      href="/admin"
+      className={cn(
+        "font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-ivory/75 transition-colors hover:text-champagne",
+        className,
+      )}
+    >
+      Admin Dashboard
+    </Link>
+  );
+}
