@@ -5,6 +5,9 @@ import { SmoothScroll } from "@/components/animations/smooth-scroll";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
+import { OfflineIndicator } from "@/components/layout/offline-indicator";
+import { AdminContentSynchronizer } from "@/components/seo/admin-content-synchronizer";
+import { ServiceWorkerRegistration } from "@/components/seo/service-worker-registration";
 import { SITE } from "@/constants/site";
 
 import "./globals.css";
@@ -28,9 +31,25 @@ export const metadata: Metadata = {
     "demonstration real estate website",
   ],
   authors: [{ name: "Elevora Demonstration Team" }],
+  creator: "Elevora Demonstration Team",
+  publisher: "Elevora",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
+  alternates: {
+    canonical: "/",
+  },
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
   },
   openGraph: {
     title: `${SITE.name} — ${SITE.tagline}`,
@@ -60,6 +79,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en-IN">
       <body className="min-h-screen bg-ivory font-sans text-midnight antialiased">
         <SmoothScroll />
+        <ServiceWorkerRegistration />
+        <AdminContentSynchronizer />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:bg-champagne focus:px-5 focus:py-3 focus:font-sans focus:text-xs focus:font-semibold focus:uppercase focus:tracking-[0.18em] focus:text-midnight"
@@ -70,6 +91,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <SiteHeader />
           {children}
           <SiteFooter />
+          <OfflineIndicator />
         </AuthProvider>
       </body>
     </html>
