@@ -1,19 +1,69 @@
 import type {
   Floor,
   Listing,
+  ListingImage,
   Project,
   Room,
+  RoomType,
   Tower,
   Unit,
 } from "@/types";
 
 /**
- * Fictional demonstration data for Elevora Phase 01.
+ * Fictional demonstration data for Elevora.
  *
  * Every record is intentionally marked `isDemo: true`. Prices are in INR and
- * areas are in square feet. The IDs below are the canonical stable IDs and
- * must be reused verbatim by any future Supabase seed.
+ * areas are in square feet. These IDs are canonical and must be reused
+ * verbatim by any future Supabase seed.
+ *
+ * The 12 listings are the single source of truth for the homepage search,
+ * featured cards and future property routes.
  */
+
+const image = (src: string, alt: string): ListingImage => ({ src, alt });
+
+const IMAGES = {
+  aurum: image(
+    "/images/residence-aurum.jpg",
+    "Fictional luxury high-rise residence with illuminated balconies and a reflecting pool",
+  ),
+  courtyard: image(
+    "/images/residence-courtyard.jpg",
+    "Fictional modern courtyard villa with a reflecting pool and warm ivory walls",
+  ),
+  ivory: image(
+    "/images/residence-ivory.jpg",
+    "Fictional penthouse living room opening to a private terrace pool at twilight",
+  ),
+  detail: image(
+    "/images/about-elevora.jpg",
+    "Original architectural study of warm ivory stone and bronze screens",
+  ),
+  hero: image(
+    "/images/hero-elevora.jpg",
+    "Fictional luxury residential tower in Hyderabad at blue hour",
+  ),
+  meridian: image(
+    "/images/residences/meridian-kokapet.jpg",
+    "Fictional contemporary apartment residence in Kokapet with bronze glass balconies",
+  ),
+  verde: image(
+    "/images/residences/verde-narsingi.jpg",
+    "Fictional premium villa in Narsingi with a private pool and deep verandahs",
+  ),
+  skyline: image(
+    "/images/residences/skyline-financial-district.jpg",
+    "Fictional penthouse tower in Financial District with a cantilevered sky terrace",
+  ),
+  eden: image(
+    "/images/residences/eden-shamirpet.jpg",
+    "Fictional landscaped residential plotted development near Shamirpet",
+  ),
+  atelier: image(
+    "/images/residences/atelier-hitec-city.jpg",
+    "Fictional premium commercial building in HITEC City with a shaded colonnade",
+  ),
+} as const;
 
 export const demoListings: Listing[] = [
   {
@@ -32,23 +82,36 @@ export const demoListings: Listing[] = [
       state: "Telangana",
       country: "India",
       postalCode: "500032",
+      coordinates: { lat: 17.4401, lng: 78.3489 },
     },
     summary:
       "A corner three-bedroom residence with a wraparound terrace, framed views and quiet, gallery-like interiors.",
     description:
       "Residence 1204 is a fictional corner home in The Aurum Sky Residences. Its open living spaces face the evening light, while a private study nook and deep balconies make room for unhurried city living. The material palette pairs warm ivory stone with dark timber and brushed champagne metal.",
-    image: {
-      src: "/images/residence-aurum.jpg",
-      alt: "Fictional luxury high-rise residence with illuminated balconies and a reflecting pool",
-    },
+    image: IMAGES.aurum,
+    gallery: [IMAGES.aurum, IMAGES.ivory, IMAGES.detail],
     features: [
       "Corner residence",
       "Private study nook",
       "Two covered car parks",
       "Clubhouse and lap pool access",
     ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "gymnasium",
+      "jogging-track",
+      "ev-charging",
+      "parking",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "under-construction",
+    possessionDate: "2027-12-31",
+    possessionLabel: "Possession Dec 2027",
     projectId: "project-aurum-sky",
     unitId: "unit-aurum-sky-a-1204",
+    featured: true,
     isDemo: true,
   },
   {
@@ -67,23 +130,36 @@ export const demoListings: Listing[] = [
       state: "Telangana",
       country: "India",
       postalCode: "500075",
+      coordinates: { lat: 17.402, lng: 78.3 },
     },
     summary:
       "A private four-bedroom villa organised around a shaded courtyard, with indoor and outdoor rooms in constant conversation.",
     description:
       "Villa 07 is a fictional courtyard home imagined for slow mornings and generous gatherings. A double-height living pavilion opens to water and sky, while deep verandahs keep the Hyderabad summer at a comfortable distance. Every principal room has a framed garden view.",
-    image: {
-      src: "/images/residence-courtyard.jpg",
-      alt: "Fictional modern courtyard villa with a reflecting pool and warm ivory walls",
-    },
+    image: IMAGES.courtyard,
+    gallery: [IMAGES.courtyard, IMAGES.verde, IMAGES.detail],
     features: [
       "Private courtyard and reflecting pool",
       "Double-height living pavilion",
       "Staff suite",
       "Landscaped gated enclave",
     ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "childrens-play-area",
+      "indoor-games",
+      "ev-charging",
+      "parking",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "ready-to-move",
+    possessionDate: null,
+    possessionLabel: "Ready to move",
     projectId: "project-courtyard-villas",
     unitId: "unit-courtyard-villas-07",
+    featured: true,
     isDemo: true,
   },
   {
@@ -102,23 +178,454 @@ export const demoListings: Listing[] = [
       state: "Telangana",
       country: "India",
       postalCode: "500033",
+      coordinates: { lat: 17.4326, lng: 78.4071 },
     },
     summary:
       "A fictional sky residence with a 1,200 sq. ft. terrace, a private plunge pool and uninterrupted city views.",
     description:
       "Penthouse 01 crowns the fictional Ivory Crest address with a sequence of calm, light-filled rooms. The principal suite opens to its own terrace, while the main living space flows towards an outdoor lounge and plunge pool. A private lift lobby sets the tone on arrival.",
-    image: {
-      src: "/images/residence-ivory.jpg",
-      alt: "Fictional penthouse living room opening to a private terrace pool at twilight",
-    },
+    image: IMAGES.ivory,
+    gallery: [IMAGES.ivory, IMAGES.skyline, IMAGES.detail],
     features: [
       "Private lift lobby",
       "1,200 sq. ft. terrace",
       "Plunge pool",
       "Five ensuite bedrooms",
     ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "gymnasium",
+      "rooftop-garden",
+      "ev-charging",
+      "parking",
+      "security",
+    ],
+    constructionStatus: "ready-to-move",
+    possessionDate: null,
+    possessionLabel: "Ready to move",
     projectId: "project-ivory-crest",
     unitId: "unit-ivory-crest-a-ph01",
+    featured: true,
+    isDemo: true,
+  },
+  {
+    id: "listing-meridian-302-kokapet",
+    slug: "meridian-302-kokapet",
+    title: "Meridian Residences · 302",
+    category: "luxury-apartment",
+    status: "available",
+    priceInr: 19_500_000,
+    areaSqft: 1_695,
+    bedrooms: 3,
+    bathrooms: 2,
+    location: {
+      locality: "Kokapet",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500075",
+      coordinates: { lat: 17.412, lng: 78.334 },
+    },
+    summary:
+      "A light-filled three-bedroom home with bronze-glass balconies and a calm, efficient plan.",
+    description:
+      "Fictional residence 302 at Meridian sits above the tree line in Kokapet. A wide living balcony catches the evening breeze, while the kitchen and dining space form an easy social heart. Residents share a resort-style pool and a generous work lounge.",
+    image: IMAGES.meridian,
+    gallery: [IMAGES.meridian, IMAGES.aurum, IMAGES.detail],
+    features: [
+      "Evening-facing balcony",
+      "Work-from-home lounge",
+      "Two car parks",
+      "Video door phone",
+    ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "gymnasium",
+      "childrens-play-area",
+      "jogging-track",
+      "ev-charging",
+      "parking",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "under-construction",
+    possessionDate: "2027-06-30",
+    possessionLabel: "Possession Jun 2027",
+    projectId: "project-meridian-kokapet",
+    unitId: null,
+    featured: true,
+    isDemo: true,
+  },
+  {
+    id: "listing-verde-villa-03-narsingi",
+    slug: "verde-villa-03-narsingi",
+    title: "Verde Villas · Villa 03",
+    category: "premium-villa",
+    status: "available",
+    priceInr: 49_000_000,
+    areaSqft: 4_250,
+    bedrooms: 4,
+    bathrooms: 4,
+    location: {
+      locality: "Narsingi",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500075",
+      coordinates: { lat: 17.386, lng: 78.353 },
+    },
+    summary:
+      "A low, horizontal villa wrapped around a private pool, with deep verandahs and mature green cover.",
+    description:
+      "Fictional Villa 03 at Verde is planned as a quiet retreat above the city. Stone walls, shaded verandahs and a private pool create a comfortable microclimate, while large sliding panels let the garden become part of the living room.",
+    image: IMAGES.verde,
+    gallery: [IMAGES.verde, IMAGES.courtyard, IMAGES.detail],
+    features: [
+      "Private swimming pool",
+      "Garden-facing family room",
+      "Two-car garage",
+      "Solar water heating",
+    ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "gymnasium",
+      "childrens-play-area",
+      "sports-facilities",
+      "ev-charging",
+      "parking",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "ready-to-move",
+    possessionDate: null,
+    possessionLabel: "Ready to move",
+    projectId: "project-verde-narsingi",
+    unitId: null,
+    featured: false,
+    isDemo: true,
+  },
+  {
+    id: "listing-skyline-penthouse-02-financial-district",
+    slug: "skyline-penthouse-02-financial-district",
+    title: "Skyline Crest · Penthouse 02",
+    category: "penthouse",
+    status: "available",
+    priceInr: 125_000_000,
+    areaSqft: 7_400,
+    bedrooms: 5,
+    bathrooms: 6,
+    location: {
+      locality: "Financial District",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500032",
+      coordinates: { lat: 17.417, lng: 78.342 },
+    },
+    summary:
+      "A dramatic sky home with a cantilevered terrace, private pool and panoramic city views.",
+    description:
+      "Fictional Penthouse 02 at Skyline Crest is conceived as a private horizon above the Financial District. The entertainment spaces open to a wraparound terrace, while the bedroom wing remains secluded and serene. A dedicated service lobby supports effortless hosting.",
+    image: IMAGES.skyline,
+    gallery: [IMAGES.skyline, IMAGES.ivory, IMAGES.detail],
+    features: [
+      "Wraparound sky terrace",
+      "Private pool deck",
+      "Service lift",
+      "Smart home provisions",
+    ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "gymnasium",
+      "indoor-games",
+      "rooftop-garden",
+      "ev-charging",
+      "parking",
+      "security",
+    ],
+    constructionStatus: "under-construction",
+    possessionDate: "2028-03-31",
+    possessionLabel: "Possession Mar 2028",
+    projectId: "project-skyline-financial-district",
+    unitId: null,
+    featured: true,
+    isDemo: true,
+  },
+  {
+    id: "listing-eden-gardens-plot-18-shamirpet",
+    slug: "eden-gardens-plot-18-shamirpet",
+    title: "Eden Gardens · Plot 18",
+    category: "residential-plot",
+    status: "available",
+    priceInr: 14_500_000,
+    areaSqft: 3_600,
+    bedrooms: null,
+    bathrooms: null,
+    location: {
+      locality: "Shamirpet",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "501218",
+      coordinates: { lat: 17.58, lng: 78.55 },
+    },
+    summary:
+      "A 3,600 sq. ft. plotted homesite on a tree-lined avenue, ready for a bespoke design.",
+    description:
+      "Fictional Plot 18 is part of the Eden Gardens demonstration layout near Shamirpet. The plot sits on a quiet internal avenue with underground utilities, a landscaped central spine and design guidelines that encourage shaded, climate-aware homes.",
+    image: IMAGES.eden,
+    gallery: [IMAGES.eden, IMAGES.hero, IMAGES.detail],
+    features: [
+      "East-facing plot",
+      "Underground utilities",
+      "Avenue plantation",
+      "Gated layout",
+    ],
+    amenities: [
+      "jogging-track",
+      "childrens-play-area",
+      "sports-facilities",
+      "ev-charging",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "planned",
+    possessionDate: "2028-03-31",
+    possessionLabel: "Layout possession Mar 2028",
+    projectId: "project-eden-gardens",
+    unitId: null,
+    featured: false,
+    isDemo: true,
+  },
+  {
+    id: "listing-arbor-plot-04-mokila",
+    slug: "arbor-plot-04-mokila",
+    title: "Arbor Enclave · Plot 04",
+    category: "residential-plot",
+    status: "available",
+    priceInr: 9_800_000,
+    areaSqft: 2_400,
+    bedrooms: null,
+    bathrooms: null,
+    location: {
+      locality: "Mokila",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "501208",
+      coordinates: { lat: 17.43, lng: 78.23 },
+    },
+    summary:
+      "A compact 2,400 sq. ft. homesite within a fictional gated layout close to the Outer Ring Road.",
+    description:
+      "Fictional Plot 04 at Arbor Enclave is sized for an efficient courtyard home. The demonstration layout includes shaded walking loops, a small community lawn and clear plot demarcation, with water and power connections planned at each homesite.",
+    image: IMAGES.eden,
+    gallery: [IMAGES.eden, IMAGES.hero, IMAGES.detail],
+    features: [
+      "North-facing plot",
+      "Community lawn",
+      "Walking loop",
+      "Clear title demonstration",
+    ],
+    amenities: [
+      "childrens-play-area",
+      "jogging-track",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "under-construction",
+    possessionDate: "2027-09-30",
+    possessionLabel: "Possession Sep 2027",
+    projectId: "project-arbor-mokila",
+    unitId: null,
+    featured: false,
+    isDemo: true,
+  },
+  {
+    id: "listing-atelier-offices-801-hitec-city",
+    slug: "atelier-offices-801-hitec-city",
+    title: "Atelier Offices · 801",
+    category: "commercial-property",
+    status: "available",
+    priceInr: 42_000_000,
+    areaSqft: 2_250,
+    bedrooms: null,
+    bathrooms: 2,
+    location: {
+      locality: "HITEC City",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500081",
+      coordinates: { lat: 17.4474, lng: 78.3762 },
+    },
+    summary:
+      "A refined 2,250 sq. ft. office suite with a shaded colonnade, meeting rooms and two car parks.",
+    description:
+      "Fictional Suite 801 at Atelier Offices is designed for a studio, consultancy or small technology team. Efficient floor plates, warm stone common areas and abundant daylight create a workplace that feels considered rather than corporate.",
+    image: IMAGES.atelier,
+    gallery: [IMAGES.atelier, IMAGES.hero, IMAGES.detail],
+    features: [
+      "Two meeting rooms",
+      "Pantry provision",
+      "Two car parks",
+      "Power backup",
+    ],
+    amenities: [
+      "gymnasium",
+      "ev-charging",
+      "parking",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "under-construction",
+    possessionDate: "2026-12-31",
+    possessionLabel: "Possession Dec 2026",
+    projectId: "project-atelier-hitec",
+    unitId: null,
+    featured: true,
+    isDemo: true,
+  },
+  {
+    id: "listing-commerce-court-12-gachibowli",
+    slug: "commerce-court-12-gachibowli",
+    title: "Commerce Court · Suite 12",
+    category: "commercial-property",
+    status: "under-offer",
+    priceInr: 31_500_000,
+    areaSqft: 1_840,
+    bedrooms: null,
+    bathrooms: 2,
+    location: {
+      locality: "Gachibowli",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500032",
+      coordinates: { lat: 17.443, lng: 78.355 },
+    },
+    summary:
+      "A ready-to-fit commercial suite on a lively Gachibowli high street, with frontage and signage potential.",
+    description:
+      "Fictional Suite 12 at Commerce Court offers a flexible ground-and-mezzanine format for a showroom, studio or customer experience centre. Wide frontage, a dedicated service entry and nearby parking make it a practical demonstration workspace.",
+    image: IMAGES.atelier,
+    gallery: [IMAGES.atelier, IMAGES.hero, IMAGES.detail],
+    features: [
+      "High-street frontage",
+      "Mezzanine option",
+      "Service entry",
+      "Visitor parking",
+    ],
+    amenities: ["ev-charging", "parking", "security"],
+    constructionStatus: "ready-to-move",
+    possessionDate: null,
+    possessionLabel: "Ready to move",
+    projectId: "project-commerce-gachibowli",
+    unitId: null,
+    featured: false,
+    isDemo: true,
+  },
+  {
+    id: "listing-mews-rowhouse-11-tellapur",
+    slug: "mews-rowhouse-11-tellapur",
+    title: "The Mews · Row House 11",
+    category: "gated-community",
+    status: "available",
+    priceInr: 23_500_000,
+    areaSqft: 2_680,
+    bedrooms: 3,
+    bathrooms: 4,
+    location: {
+      locality: "Tellapur",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "502032",
+      coordinates: { lat: 17.457, lng: 78.293 },
+    },
+    summary:
+      "A three-bedroom row house with a private terrace garden, within a fictional close-knit gated enclave.",
+    description:
+      "Fictional Row House 11 at The Mews balances community and privacy. A compact footprint, a shaded entrance court and a rooftop terrace make it well suited to multigenerational living. Shared gardens and a small clubhouse sit at the heart of the enclave.",
+    image: IMAGES.courtyard,
+    gallery: [IMAGES.courtyard, IMAGES.verde, IMAGES.detail],
+    features: [
+      "Private terrace garden",
+      "Shaded entrance court",
+      "Community clubhouse",
+      "One covered car park",
+    ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "childrens-play-area",
+      "jogging-track",
+      "indoor-games",
+      "ev-charging",
+      "parking",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "ready-to-move",
+    possessionDate: null,
+    possessionLabel: "Ready to move",
+    projectId: "project-mews-tellapur",
+    unitId: null,
+    featured: false,
+    isDemo: true,
+  },
+  {
+    id: "listing-cypress-enclave-06-gandipet",
+    slug: "cypress-enclave-06-gandipet",
+    title: "Cypress Enclave · Residence 06",
+    category: "gated-community",
+    status: "available",
+    priceInr: 36_000_000,
+    areaSqft: 3_350,
+    bedrooms: 4,
+    bathrooms: 4,
+    location: {
+      locality: "Gandipet",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500075",
+      coordinates: { lat: 17.398, lng: 78.312 },
+    },
+    summary:
+      "A four-bedroom gated-community home with a private garden, generous living spaces and lake-side breezes.",
+    description:
+      "Fictional Residence 06 at Cypress Enclave is planned around a private rear garden and an open, sociable ground floor. The gated demonstration community includes a clubhouse, sports lawn and walking trails that connect to the surrounding green landscape.",
+    image: IMAGES.verde,
+    gallery: [IMAGES.verde, IMAGES.courtyard, IMAGES.detail],
+    features: [
+      "Private rear garden",
+      "Open-plan ground floor",
+      "Clubhouse access",
+      "Two car parks",
+    ],
+    amenities: [
+      "swimming-pool",
+      "clubhouse",
+      "gymnasium",
+      "childrens-play-area",
+      "jogging-track",
+      "sports-facilities",
+      "ev-charging",
+      "parking",
+      "landscaped-gardens",
+      "security",
+    ],
+    constructionStatus: "ready-to-move",
+    possessionDate: null,
+    possessionLabel: "Ready to move",
+    projectId: "project-cypress-gandipet",
+    unitId: null,
+    featured: false,
     isDemo: true,
   },
 ];
@@ -136,10 +643,12 @@ export const demoProjects: Project[] = [
       state: "Telangana",
       country: "India",
       postalCode: "500032",
+      coordinates: { lat: 17.4401, lng: 78.3489 },
     },
     summary:
       "A fictional collection of sky residences shaped around light, privacy and the Hyderabad horizon.",
-    towerIds: ["tower-aurum-sky-a"],
+    image: IMAGES.aurum,
+    towerIds: ["tower-aurum-sky-a", "tower-aurum-sky-b"],
     listingIds: ["listing-aurum-sky-1204"],
     isDemo: true,
   },
@@ -155,9 +664,11 @@ export const demoProjects: Project[] = [
       state: "Telangana",
       country: "India",
       postalCode: "500075",
+      coordinates: { lat: 17.402, lng: 78.3 },
     },
     summary:
       "A fictional gated enclave of seven courtyard villas, each designed around water, shade and sky.",
+    image: IMAGES.courtyard,
     towerIds: [],
     listingIds: ["listing-courtyard-villa-07"],
     isDemo: true,
@@ -174,11 +685,202 @@ export const demoProjects: Project[] = [
       state: "Telangana",
       country: "India",
       postalCode: "500033",
+      coordinates: { lat: 17.4326, lng: 78.4071 },
     },
     summary:
       "A fictional boutique address of twelve residences and one penthouse above Jubilee Hills.",
+    image: IMAGES.ivory,
     towerIds: ["tower-ivory-crest-a"],
     listingIds: ["listing-ivory-crest-ph01"],
+    isDemo: true,
+  },
+  {
+    id: "project-meridian-kokapet",
+    slug: "meridian-residences-kokapet",
+    name: "Meridian Residences",
+    category: "luxury-apartment",
+    status: "under-construction",
+    location: {
+      locality: "Kokapet",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500075",
+      coordinates: { lat: 17.412, lng: 78.334 },
+    },
+    summary:
+      "A fictional contemporary collection with efficient plans, generous balconies and a resort-style podium.",
+    image: IMAGES.meridian,
+    towerIds: [],
+    listingIds: ["listing-meridian-302-kokapet"],
+    isDemo: true,
+  },
+  {
+    id: "project-verde-narsingi",
+    slug: "verde-villas-narsingi",
+    name: "Verde Villas",
+    category: "premium-villa",
+    status: "ready-to-move",
+    location: {
+      locality: "Narsingi",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500075",
+      coordinates: { lat: 17.386, lng: 78.353 },
+    },
+    summary:
+      "A fictional collection of low, shaded villas designed around private pools and mature greenery.",
+    image: IMAGES.verde,
+    towerIds: [],
+    listingIds: ["listing-verde-villa-03-narsingi"],
+    isDemo: true,
+  },
+  {
+    id: "project-skyline-financial-district",
+    slug: "skyline-crest-financial-district",
+    name: "Skyline Crest",
+    category: "penthouse",
+    status: "under-construction",
+    location: {
+      locality: "Financial District",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500032",
+      coordinates: { lat: 17.417, lng: 78.342 },
+    },
+    summary:
+      "A fictional landmark of sky residences with expansive terraces above the Financial District.",
+    image: IMAGES.skyline,
+    towerIds: [],
+    listingIds: ["listing-skyline-penthouse-02-financial-district"],
+    isDemo: true,
+  },
+  {
+    id: "project-eden-gardens",
+    slug: "eden-gardens-shamirpet",
+    name: "Eden Gardens",
+    category: "residential-plot",
+    status: "planned",
+    location: {
+      locality: "Shamirpet",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "501218",
+      coordinates: { lat: 17.58, lng: 78.55 },
+    },
+    summary:
+      "A fictional plotted community organised around shaded avenues, open lawns and climate-aware design guidelines.",
+    image: IMAGES.eden,
+    towerIds: [],
+    listingIds: ["listing-eden-gardens-plot-18-shamirpet"],
+    isDemo: true,
+  },
+  {
+    id: "project-arbor-mokila",
+    slug: "arbor-enclave-mokila",
+    name: "Arbor Enclave",
+    category: "residential-plot",
+    status: "under-construction",
+    location: {
+      locality: "Mokila",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "501208",
+      coordinates: { lat: 17.43, lng: 78.23 },
+    },
+    summary:
+      "A fictional gated layout of compact homesites with walking loops and a shared community lawn.",
+    image: IMAGES.eden,
+    towerIds: [],
+    listingIds: ["listing-arbor-plot-04-mokila"],
+    isDemo: true,
+  },
+  {
+    id: "project-atelier-hitec",
+    slug: "atelier-offices-hitec-city",
+    name: "Atelier Offices",
+    category: "commercial-property",
+    status: "under-construction",
+    location: {
+      locality: "HITEC City",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500081",
+      coordinates: { lat: 17.4474, lng: 78.3762 },
+    },
+    summary:
+      "A fictional low-rise workplace with warm stone common areas and flexible studio floor plates.",
+    image: IMAGES.atelier,
+    towerIds: [],
+    listingIds: ["listing-atelier-offices-801-hitec-city"],
+    isDemo: true,
+  },
+  {
+    id: "project-commerce-gachibowli",
+    slug: "commerce-court-gachibowli",
+    name: "Commerce Court",
+    category: "commercial-property",
+    status: "ready-to-move",
+    location: {
+      locality: "Gachibowli",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500032",
+      coordinates: { lat: 17.443, lng: 78.355 },
+    },
+    summary:
+      "A fictional high-street address for showrooms, studios and customer experience spaces.",
+    image: IMAGES.atelier,
+    towerIds: [],
+    listingIds: ["listing-commerce-court-12-gachibowli"],
+    isDemo: true,
+  },
+  {
+    id: "project-mews-tellapur",
+    slug: "the-mews-tellapur",
+    name: "The Mews",
+    category: "gated-community",
+    status: "ready-to-move",
+    location: {
+      locality: "Tellapur",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "502032",
+      coordinates: { lat: 17.457, lng: 78.293 },
+    },
+    summary:
+      "A fictional enclave of thoughtfully planned row houses around shared gardens and a clubhouse.",
+    image: IMAGES.courtyard,
+    towerIds: [],
+    listingIds: ["listing-mews-rowhouse-11-tellapur"],
+    isDemo: true,
+  },
+  {
+    id: "project-cypress-gandipet",
+    slug: "cypress-enclave-gandipet",
+    name: "Cypress Enclave",
+    category: "gated-community",
+    status: "ready-to-move",
+    location: {
+      locality: "Gandipet",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500075",
+      coordinates: { lat: 17.398, lng: 78.312 },
+    },
+    summary:
+      "A fictional gated community of garden homes connected by walking trails and green courts.",
+    image: IMAGES.verde,
+    towerIds: [],
+    listingIds: ["listing-cypress-enclave-06-gandipet"],
     isDemo: true,
   },
 ];
@@ -190,6 +892,14 @@ export const demoTowers: Tower[] = [
     name: "Tower A · Horizon",
     totalFloors: 18,
     floorIds: ["floor-aurum-sky-a-11", "floor-aurum-sky-a-12"],
+    isDemo: true,
+  },
+  {
+    id: "tower-aurum-sky-b",
+    projectId: "project-aurum-sky",
+    name: "Tower B · Meridian",
+    totalFloors: 14,
+    floorIds: ["floor-aurum-sky-b-11", "floor-aurum-sky-b-12"],
     isDemo: true,
   },
   {
@@ -208,7 +918,7 @@ export const demoFloors: Floor[] = [
     towerId: "tower-aurum-sky-a",
     level: 11,
     label: "Level 11",
-    unitIds: ["unit-aurum-sky-a-1103"],
+    unitIds: ["unit-aurum-sky-a-1103", "unit-aurum-sky-a-1104"],
     isDemo: true,
   },
   {
@@ -216,7 +926,23 @@ export const demoFloors: Floor[] = [
     towerId: "tower-aurum-sky-a",
     level: 12,
     label: "Level 12",
-    unitIds: ["unit-aurum-sky-a-1204"],
+    unitIds: ["unit-aurum-sky-a-1204", "unit-aurum-sky-a-1205"],
+    isDemo: true,
+  },
+  {
+    id: "floor-aurum-sky-b-11",
+    towerId: "tower-aurum-sky-b",
+    level: 11,
+    label: "Level 11",
+    unitIds: ["unit-aurum-sky-b-1101", "unit-aurum-sky-b-1102"],
+    isDemo: true,
+  },
+  {
+    id: "floor-aurum-sky-b-12",
+    towerId: "tower-aurum-sky-b",
+    level: 12,
+    label: "Level 12",
+    unitIds: ["unit-aurum-sky-b-1201"],
     isDemo: true,
   },
   {
@@ -228,6 +954,62 @@ export const demoFloors: Floor[] = [
     isDemo: true,
   },
 ];
+
+interface RoomSpec {
+  suffix: string;
+  name: string;
+  type: RoomType;
+  areaSqft: number;
+  dimensions?: string;
+}
+
+function createRoomSet(unitId: string, prefix: string, specs: RoomSpec[]): Room[] {
+  return specs.map((spec) => ({
+    id: `room-${prefix}-${spec.suffix}`,
+    unitId,
+    name: spec.name,
+    type: spec.type,
+    areaSqft: spec.areaSqft,
+    dimensions: spec.dimensions,
+    isDemo: true,
+  }));
+}
+
+const standardResidenceRooms: RoomSpec[] = [
+  {
+    suffix: "living",
+    name: "Living & Dining",
+    type: "living",
+    areaSqft: 360,
+    dimensions: "20 ft × 18 ft",
+  },
+  { suffix: "kitchen", name: "Kitchen", type: "kitchen", areaSqft: 150 },
+  {
+    suffix: "primary",
+    name: "Primary Bedroom",
+    type: "bedroom",
+    areaSqft: 185,
+  },
+  {
+    suffix: "bedroom-2",
+    name: "Bedroom Two",
+    type: "bedroom",
+    areaSqft: 140,
+  },
+  { suffix: "balcony", name: "Sky Balcony", type: "balcony", areaSqft: 75 },
+];
+
+const newUnitRooms = [
+  ...createRoomSet("unit-aurum-sky-a-1103", "aurum-1103", standardResidenceRooms),
+  ...createRoomSet("unit-aurum-sky-a-1104", "aurum-1104", standardResidenceRooms),
+  ...createRoomSet("unit-aurum-sky-a-1205", "aurum-1205", standardResidenceRooms),
+  ...createRoomSet("unit-aurum-sky-b-1101", "aurum-b-1101", standardResidenceRooms),
+  ...createRoomSet("unit-aurum-sky-b-1102", "aurum-b-1102", standardResidenceRooms),
+  ...createRoomSet("unit-aurum-sky-b-1201", "aurum-b-1201", standardResidenceRooms),
+];
+
+const roomIdsFor = (prefix: string) =>
+  standardResidenceRooms.map((room) => `room-${prefix}-${room.suffix}`);
 
 export const demoUnits: Unit[] = [
   {
@@ -242,7 +1024,22 @@ export const demoUnits: Unit[] = [
     bathrooms: 3,
     priceInr: 26_500_000,
     status: "available",
-    roomIds: [],
+    roomIds: roomIdsFor("aurum-1103"),
+    isDemo: true,
+  },
+  {
+    id: "unit-aurum-sky-a-1104",
+    projectId: "project-aurum-sky",
+    towerId: "tower-aurum-sky-a",
+    floorId: "floor-aurum-sky-a-11",
+    listingId: null,
+    unitNumber: "1104",
+    areaSqft: 1_760,
+    bedrooms: 2,
+    bathrooms: 2,
+    priceInr: 23_900_000,
+    status: "reserved",
+    roomIds: roomIdsFor("aurum-1104"),
     isDemo: true,
   },
   {
@@ -264,6 +1061,66 @@ export const demoUnits: Unit[] = [
       "room-aurum-1204-bedroom-2",
       "room-aurum-1204-bedroom-3",
     ],
+    isDemo: true,
+  },
+  {
+    id: "unit-aurum-sky-a-1205",
+    projectId: "project-aurum-sky",
+    towerId: "tower-aurum-sky-a",
+    floorId: "floor-aurum-sky-a-12",
+    listingId: null,
+    unitNumber: "1205",
+    areaSqft: 2_260,
+    bedrooms: 3,
+    bathrooms: 3,
+    priceInr: 29_750_000,
+    status: "sold",
+    roomIds: roomIdsFor("aurum-1205"),
+    isDemo: true,
+  },
+  {
+    id: "unit-aurum-sky-b-1101",
+    projectId: "project-aurum-sky",
+    towerId: "tower-aurum-sky-b",
+    floorId: "floor-aurum-sky-b-11",
+    listingId: null,
+    unitNumber: "1101",
+    areaSqft: 1_620,
+    bedrooms: 2,
+    bathrooms: 2,
+    priceInr: 22_500_000,
+    status: "available",
+    roomIds: roomIdsFor("aurum-b-1101"),
+    isDemo: true,
+  },
+  {
+    id: "unit-aurum-sky-b-1102",
+    projectId: "project-aurum-sky",
+    towerId: "tower-aurum-sky-b",
+    floorId: "floor-aurum-sky-b-11",
+    listingId: null,
+    unitNumber: "1102",
+    areaSqft: 1_745,
+    bedrooms: 3,
+    bathrooms: 2,
+    priceInr: 23_750_000,
+    status: "available",
+    roomIds: roomIdsFor("aurum-b-1102"),
+    isDemo: true,
+  },
+  {
+    id: "unit-aurum-sky-b-1201",
+    projectId: "project-aurum-sky",
+    towerId: "tower-aurum-sky-b",
+    floorId: "floor-aurum-sky-b-12",
+    listingId: null,
+    unitNumber: "1201",
+    areaSqft: 2_050,
+    bedrooms: 3,
+    bathrooms: 3,
+    priceInr: 27_250_000,
+    status: "available",
+    roomIds: roomIdsFor("aurum-b-1201"),
     isDemo: true,
   },
   {
@@ -446,6 +1303,7 @@ export const demoRooms: Room[] = [
     areaSqft: 1_200,
     isDemo: true,
   },
+  ...newUnitRooms,
 ];
 
 export function getListingById(id: string): Listing | undefined {
@@ -466,4 +1324,28 @@ export function getUnitById(id: string): Unit | undefined {
 
 export function getRoomsForUnit(unitId: string): Room[] {
   return demoRooms.filter((room) => room.unitId === unitId);
+}
+
+export function getFeaturedListings(): Listing[] {
+  return demoListings.filter((listing) => listing.featured);
+}
+
+export function getTowersForProject(projectId: string): Tower[] {
+  return demoTowers.filter((tower) => tower.projectId === projectId);
+}
+
+export function getFloorsForTower(towerId: string): Floor[] {
+  return demoFloors
+    .filter((floor) => floor.towerId === towerId)
+    .sort((a, b) => a.level - b.level);
+}
+
+export function getUnitsForFloor(floorId: string): Unit[] {
+  return demoUnits.filter((unit) => unit.floorId === floorId);
+}
+
+export function getListingLocalities(): string[] {
+  return Array.from(
+    new Set(demoListings.map((listing) => listing.location.locality)),
+  ).sort((a, b) => a.localeCompare(b));
 }

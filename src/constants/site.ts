@@ -31,6 +31,18 @@ export const RESIDENCES_LINK: SiteLink = {
   href: "/#residences",
 };
 
+/**
+ * Working in-page destinations for the Phase 02 homepage.
+ * Used by the footer and calls to action; future route links stay hidden.
+ */
+export const HOME_SECTION_LINKS: SiteLink[] = [
+  { label: "Property Search", href: "/#properties" },
+  { label: "Featured 3D Project", href: "/#project-3d" },
+  { label: "Amenities", href: "/#amenities" },
+  { label: "Location Advantages", href: "/#location" },
+  { label: "Contact & Visits", href: "/#contact" },
+];
+
 export const LEGAL_NAV_LINKS: SiteLink[] = [
   { label: "Privacy Policy", href: "/privacy-policy" },
   { label: "Terms", href: "/terms" },

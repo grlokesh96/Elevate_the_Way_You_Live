@@ -34,6 +34,26 @@ export type RoomType =
   | "terrace"
   | "utility";
 
+export type AmenityId =
+  | "swimming-pool"
+  | "clubhouse"
+  | "gymnasium"
+  | "childrens-play-area"
+  | "jogging-track"
+  | "indoor-games"
+  | "sports-facilities"
+  | "rooftop-garden"
+  | "ev-charging"
+  | "parking"
+  | "landscaped-gardens"
+  | "security";
+
+export interface Coordinates {
+  /** Fictional map position used for demonstration markers. */
+  lat: number;
+  lng: number;
+}
+
 export interface HyderabadLocation {
   /** Neighbourhood or micro-market, for example Gachibowli. */
   locality: string;
@@ -41,6 +61,8 @@ export interface HyderabadLocation {
   state: "Telangana";
   country: "India";
   postalCode?: string;
+  /** Optional demo position for map markers. */
+  coordinates?: Coordinates;
 }
 
 export interface ListingImage {
@@ -63,11 +85,21 @@ export interface Listing {
   location: HyderabadLocation;
   summary: string;
   description: string;
+  /** Primary cover image. */
   image: ListingImage;
+  /** Ordered gallery used by property cards and the preview dialog. */
+  gallery: ListingImage[];
   features: string[];
+  amenities: AmenityId[];
+  constructionStatus: ProjectStatus;
+  /** ISO date (YYYY-MM-DD) for under-construction homes; null when ready. */
+  possessionDate: string | null;
+  /** Human-friendly possession label for cards and filters. */
+  possessionLabel: string;
   projectId: EntityId | null;
   unitId: EntityId | null;
-  /** True for every Phase 01 record: all data is fictional. */
+  featured: boolean;
+  /** True for every demo record: all data is fictional. */
   isDemo: boolean;
 }
 
@@ -79,6 +111,7 @@ export interface Project {
   status: ProjectStatus;
   location: HyderabadLocation;
   summary: string;
+  image: ListingImage;
   towerIds: EntityId[];
   listingIds: EntityId[];
   isDemo: boolean;
@@ -128,4 +161,13 @@ export interface Room {
   /** Optional display dimensions, for example `14 ft × 18 ft`. */
   dimensions?: string;
   isDemo: boolean;
+}
+
+export interface LocalSaveReceipt {
+  reference: string;
+  kind: "enquiry" | "visit" | "newsletter";
+  name: string;
+  email: string;
+  summary: string;
+  savedAt: string;
 }
