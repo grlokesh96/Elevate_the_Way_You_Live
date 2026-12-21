@@ -6,8 +6,8 @@ import {
   AVAILABILITY_COLORS,
   AVAILABILITY_LABELS,
   INVENTORY_FLOOR_COUNT,
-  getInventoryUnitsForFloor,
 } from "@/data/inventory";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 import {
   getExplorerSelectionLabel,
   isUnitHighlighted,
@@ -29,7 +29,11 @@ export function ExplorerUnitList({
   onUnitSelect: (unitId: string) => void;
   onToggleIsolation: (floor: number | null) => void;
 }) {
-  const units = getInventoryUnitsForFloor(selection.tower, selection.floor);
+  const units = useAdminDataStore((state) => state.inventoryUnits).filter(
+    (unit) =>
+      unit.towerCode === selection.tower &&
+      unit.floorNumber === selection.floor,
+  );
 
   return (
     <section

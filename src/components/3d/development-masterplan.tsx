@@ -8,13 +8,13 @@ import * as THREE from "three";
 import { SceneEnvironment } from "@/components/3d/scene-environment";
 import {
   AVAILABILITY_COLORS,
-  getInventoryUnitsForFloor,
-  getInventoryUnitsForTower,
+  INVENTORY_FLOOR_COUNT,
+  INVENTORY_TOWERS,
 } from "@/data/inventory";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 import { isFloorVisible } from "@/lib/explorer-selection";
 import type { ExplorerSelection, CameraView } from "@/lib/explorer-selection";
 import type { InventoryUnit, TowerCode } from "@/types";
-import { INVENTORY_TOWERS, INVENTORY_FLOOR_COUNT } from "@/data/inventory";
 
 export const DEVELOPMENT_FLOOR_HEIGHT = 0.72;
 export const DEVELOPMENT_BASE_HEIGHT = 0.55;
@@ -135,7 +135,10 @@ function DevelopmentTower({
   onUnitSelect: (unitId: string) => void;
 }) {
   const tower = INVENTORY_TOWERS.find((item) => item.code === towerCode)!;
-  const towerUnits = getInventoryUnitsForTower(towerCode);
+  const inventoryUnits = useAdminDataStore((state) => state.inventoryUnits);
+  const towerUnits = inventoryUnits.filter(
+    (unit) => unit.towerCode === towerCode,
+  );
   const isolated =
     selection.isolatedFloor !== null && selection.tower === towerCode;
   const hiddenByIsolation =
@@ -166,8 +169,13 @@ function DevelopmentTower({
           : "#b9b0a1",
   }));
 
+  const unitsForFloor = (floor: number) =>
+    inventoryUnits.filter(
+      (unit) => unit.towerCode === towerCode && unit.floorNumber === floor,
+    );
+
   const unitInstances: InstanceSpec[] = floors.flatMap((floor) =>
-    getInventoryUnitsForFloor(towerCode, floor).map((unit) => ({
+    unitsForFloor(floor).map((unit) => ({
       id: unit.id,
       position: getUnitLocalPosition(unit),
       scale: [1.18, 0.46, 0.1],
@@ -176,7 +184,7 @@ function DevelopmentTower({
   );
 
   const balconyInstances: InstanceSpec[] = floors.flatMap((floor) =>
-    getInventoryUnitsForFloor(towerCode, floor).map((unit) => ({
+    unitsForFloor(floor).map((unit) => ({
       id: `balcony-${unit.id}`,
       position: [
         getUnitLocalPosition(unit)[0],
@@ -272,7 +280,7 @@ function DevelopmentTower({
         metalness={0.18}
         onClick={(instanceId) => {
           const floor = floors[Math.floor(instanceId / 4)];
-          const unit = getInventoryUnitsForFloor(towerCode, floor)[instanceId % 4];
+          const unit = unitsForFloor(floor)[instanceId % 4];
           if (!unit) return;
           onTowerSelect(towerCode);
           onFloorSelect(towerCode, floor);

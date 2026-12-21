@@ -29,11 +29,17 @@ export const PRIMARY_NAV_LINKS: SiteLink[] = [
   { label: "Virtual Tour", href: "/virtual-tour" },
   { label: "Floor Plans", href: "/floor-plans" },
   { label: "About Us", href: "/about" },
+  { label: "Contact Us", href: "/contact" },
 ];
 
 export const RESIDENCES_LINK: SiteLink = {
   label: "View Residences",
   href: "/#residences",
+};
+
+export const SCHEDULE_VISIT_LINK: SiteLink = {
+  label: "Schedule a Visit",
+  href: "/schedule-visit",
 };
 
 /**
@@ -56,6 +62,8 @@ export const HOME_SECTION_LINKS: SiteLink[] = [
   { label: "Amenities", href: "/#amenities" },
   { label: "Location Advantages", href: "/#location" },
   { label: "Contact & Visits", href: "/#contact" },
+  { label: "Schedule a Visit", href: "/schedule-visit" },
+  { label: "Admin Dashboard", href: "/admin" },
 ];
 
 export const LEGAL_NAV_LINKS: SiteLink[] = [

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Logo } from "@/components/layout/logo";
 import { Container } from "@/components/layout/container";
 import {
+  AdminLink,
   CompareLink,
   EmiLink,
   WishlistLink,
@@ -13,6 +14,7 @@ import {
   LEGAL_NAV_LINKS,
   PRIMARY_NAV_LINKS,
   RESIDENCES_LINK,
+  SCHEDULE_VISIT_LINK,
   SITE,
 } from "@/constants/site";
 
@@ -82,6 +84,17 @@ export function SiteFooter() {
               </li>
               <li>
                 <EmiLink />
+              </li>
+              <li>
+                <Link
+                  href={SCHEDULE_VISIT_LINK.href}
+                  className="font-sans text-[11px] font-medium uppercase tracking-[0.24em] text-ivory/75 transition-colors hover:text-champagne"
+                >
+                  {SCHEDULE_VISIT_LINK.label}
+                </Link>
+              </li>
+              <li>
+                <AdminLink />
               </li>
             </ul>
             <p className="mt-8 max-w-[16rem] text-xs leading-6 text-ivory/40">

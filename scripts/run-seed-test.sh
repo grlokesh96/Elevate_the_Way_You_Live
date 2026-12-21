@@ -17,6 +17,9 @@ psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
   -f "$ROOT_DIR/supabase/migrations/20261221190000_elevora_auth_and_inventory.sql" \
   >/tmp/elevora-seed-migration.log
 psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
+  -f "$ROOT_DIR/supabase/migrations/20261221200000_elevora_bookings_and_admin.sql" \
+  >>/tmp/elevora-seed-migration.log
+psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 \
   -f "$ROOT_DIR/supabase/seed.sql" >/tmp/elevora-seed.log
 
 psql -h "$DB_HOST" -U "$DB_USER" -d "$DB_NAME" -Atc "

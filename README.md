@@ -3,13 +3,13 @@
 **Elevate the Way You Live.**
 
 Elevora is a fictional luxury real estate website for Hyderabad, India. This
-repository contains Phases 01–07 plus **Phase 08 of 10**: an interactive 3D
+repository contains Phases 01–08 plus **Phase 09 of 10**: an interactive 3D
 homepage, 15 demo listings, in-page property search, local-only enquiry
 receipts, a procedural featured project, amenities, a free-compatible map, the
 full editorial homepage, a 240-home 3D masterplan, a complete property
 catalogue, six dimensioned interactive floor-plan layouts, a procedural
-virtual interior tour, guest property tools, and a local/Supabase
-authentication and dashboard system.
+virtual interior tour, guest property tools, a local/Supabase authentication
+and dashboard system, site-visit booking, and an admin console.
 
 > **Demonstration only.** Every residence, project, tower, floor, unit, room,
 > price, dimension, image, testimonial and contact detail is fictional. Nothing
@@ -39,10 +39,20 @@ authentication and dashboard system.
 | `/dashboard/settings` | Profile, password and data management |
 | `/dashboard/bookings` | Real empty booking state until Phase 09 |
 | `/dashboard/enquiries` | Account-scoped enquiry history |
+| `/contact` | Contact details, local enquiry and newsletter forms |
+| `/schedule-visit` | Physical and virtual visit booking with Asia/Kolkata slots |
+| `/admin` | Admin overview, inventory and activity metrics |
+| `/admin/properties` | Property CRUD, images, models and floor plans |
+| `/admin/projects` | Project CRUD |
+| `/admin/apartments` | Apartment availability management |
+| `/admin/bookings` | Booking status management |
+| `/admin/enquiries` | Enquiry lead management |
+| `/admin/customers` | Customer and lead profiles |
+| `/admin/content` | Amenities, testimonials and site content |
 | Any unknown URL | Branded 404 page with working recovery links |
 
-Future routes — Contact Us and Schedule a Visit — remain hidden until their
-pages work. Homepage calls to
+All phase-scoped destinations are now connected. Phase 10 will focus on
+production hardening and final polish. Homepage calls to
 action use real in-page destinations such as `/#properties`, `/#project-3d`,
 `/#amenities`, `/#location` and `/#contact`. No visible control is a dead link.
 
@@ -298,10 +308,68 @@ These checks run against local PostgreSQL 15. They do **not** exercise a real
 Supabase project, Supabase Auth email delivery, OAuth providers or hosted
 Supabase backups. Those remain unrun without project credentials.
 
-## Phase 09 candidates
+## Phase 09: bookings, contact and administration
 
-Live booking/visit scheduling and admin content management remain future work.
-Bookings intentionally use real empty states in this phase.
+### Contact and visits
+
+- `/contact` connects the existing local enquiry and newsletter forms to a
+  working contact page, with fictional contact details clearly labelled
+- `/schedule-visit` supports physical and virtual appointments
+- Full name, email, mobile, property, preferred date, available time slot,
+  visitor count, visit type, message and consent are validated
+- Dates use **Asia/Kolkata**, future-only windows (1–90 days) and Sunday closure
+- Slot capacity is enforced at write time (three active bookings per slot)
+- Duplicate active bookings for the same user, property, date and slot are
+  rejected
+- Rescheduling and cancellation are available from `/dashboard/bookings`
+- Booking history reflects status changes made by the admin dashboard
+
+Local demo bookings are stored on the device and clearly state that no message
+was sent. Supabase bookings are stored against the authenticated user and
+protected by RLS; a database trigger prevents overbooking under concurrent
+writes. No emails, SMS, WhatsApp messages or calendar invitations are sent.
+
+### Admin dashboard
+
+The `/admin` area is available only to admin profiles (local demo admin or a
+Supabase profile with `role = 'admin'`). Customers are redirected to their
+normal dashboard.
+
+- Overview cards and charts for properties, apartment availability, bookings,
+  enquiries and customers
+- Property CRUD with image management, model references and floor-plan
+  assignment
+- Project CRUD
+- Apartment availability management reflected in the public 3D explorer
+- Booking status management reflected in customer history
+- Enquiry lead status management
+- Customer profiles with wishlist, enquiry and booking counts
+- Amenities, testimonials and site content management
+- Search, filters and pagination across admin tables
+
+Admin changes in local demo mode update the same Zustand store used by public
+pages, so the catalogue, project pages, explorer and homepage reflect edits
+immediately in that browser. Supabase mode writes to policy-protected tables.
+
+### Database additions
+
+`supabase/migrations/20261221200000_elevora_bookings_and_admin.sql` adds:
+
+- Booking reference, contact, slot, visitor, type, message and rescheduling
+  columns
+- A partial unique index for duplicate active bookings
+- A capacity-enforcing trigger with an advisory lock
+- A `get_slot_availability` security-definer function that exposes only counts
+- Booking indexes and updated owner/admin policies
+
+`npm run test:rls` now also verifies slot capacity, duplicate rejection,
+cross-customer booking writes and admin override. `npm run test:seed` confirms
+the Phase 09 migration applies cleanly and bookings remain empty.
+
+## Phase 10 candidates
+
+Production hardening, admin analytics exports, email notifications and final
+polish remain future work. No real messages are sent in this phase.
 
 ## Run locally
 

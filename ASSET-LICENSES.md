@@ -219,9 +219,29 @@ per-profile salts for demonstration only; it is not presented as production
 credential storage. No service-role key or privileged database credential is
 exposed to frontend code.
 
+## Phase 09 booking and admin assets
+
+Phase 09 adds original application code, scheduling utilities, booking
+workflows and admin tooling. No third-party media, charting, calendar or
+messaging service is used.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `src/components/booking/*` | Original booking form and confirmation UI | Project-owned original code |
+| `src/components/admin/*` | Original admin dashboard, tables, charts and CRUD interfaces | Project-owned original code |
+| `src/lib/booking-schedule.ts` | Original Asia/Kolkata scheduling and slot logic | Project-owned original code |
+| `src/services/booking/*` | Original local and Supabase booking gateways | Project-owned original code |
+| `src/services/admin/*` | Original local and Supabase admin gateways | Project-owned original code |
+| `supabase/migrations/20261221200000_elevora_bookings_and_admin.sql` | Original booking capacity, uniqueness and availability SQL | Project-owned original SQL |
+
+Charts are drawn with SVG in `src/components/admin/admin-charts.tsx`; no chart
+library is used. All booking references, customer details and appointment
+slots are fictional. No real SMS, email, WhatsApp or calendar invitations are
+sent.
+
 ## Models, brochures and future assets
 
 No GLB/glTF models, panoramas, HDR environment maps or texture maps are
-included in Phases 01–08. Those directories will be introduced only when their
+included in Phases 01–09. Those directories will be introduced only when their
 features are implemented, with their own licence records. PDF brochures are
 now included and documented above.

@@ -226,7 +226,7 @@ export function DashboardOverview() {
         <StatCard
           label="Scheduled visits"
           value={data.bookings.length}
-          detail="Live booking opens in Phase 09"
+          detail="Physical and virtual visit requests"
           href="/dashboard/bookings"
         />
       </div>

@@ -3,9 +3,8 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { Container, SectionHeading } from "@/components/layout/container";
-import { ProjectsIndexClient } from "@/components/projects/projects-index-client";
+import { PublicProjectsIndex } from "@/components/projects/public-projects-index";
 import { Button } from "@/components/ui/button";
-import { demoProjects } from "@/data";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -49,7 +48,7 @@ export default function ProjectsPage() {
             title="Find a development worth exploring."
             description="All projects, residences, prices and availability are fictional. Each card leads to a working project page; only Sky Gardens has a full 240-home 3D inventory."
           />
-          <ProjectsIndexClient projects={demoProjects} />
+          <PublicProjectsIndex />
         </Container>
       </section>
 

@@ -12,7 +12,8 @@ import { Checkbox, Label } from "@/components/ui/form-primitives";
 import { AMENITY_IDS, AMENITY_LABELS } from "@/constants/amenities";
 import { POSSESSION_FILTER_OPTIONS } from "@/constants/property";
 import { PROPERTY_CATEGORIES, PROPERTY_CATEGORY_LABELS } from "@/constants/site";
-import { demoListings, getListingLocalities } from "@/data";
+import { getListingLocalities } from "@/data";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 import {
   countActiveFilters,
   DEFAULT_SEARCH_FILTERS,
@@ -55,9 +56,10 @@ export function PropertySearchSection() {
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const properties = useAdminDataStore((state) => state.properties);
   const results = useMemo(
-    () => filterListings(demoListings, filters),
-    [filters],
+    () => filterListings(properties, filters),
+    [filters, properties],
   );
   const activeCount = countActiveFilters(filters);
   const localities = useMemo(() => getListingLocalities(), []);

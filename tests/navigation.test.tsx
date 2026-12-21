@@ -18,7 +18,7 @@ vi.mock("@/components/auth/auth-provider", () => ({
   }),
 }));
 
-const FUTURE_LABELS = ["Contact Us", "Schedule a Visit"];
+const FUTURE_LABELS: string[] = [];
 
 describe("SiteHeader", () => {
   it("renders the Elevora brand and only working navigation links", () => {

@@ -8,6 +8,13 @@ import type {
   Profile,
 } from "@/types/auth";
 import { getSupabaseBrowserClient } from "@/services/auth/supabase-auth";
+import {
+  cancelSupabaseBooking,
+  createSupabaseBooking,
+  getSupabaseSlotAvailability,
+  mapBooking,
+  rescheduleSupabaseBooking,
+} from "@/services/booking/supabase-booking";
 
 function mapEnquiry(row: Record<string, unknown>): AccountEnquiry {
   return {
@@ -104,11 +111,17 @@ export const supabaseAccountGateway: AccountGateway = {
       ),
       bookings: (bookingResult.data ?? []).map((row) => ({
         id: String(row.id),
+        reference: String(row.reference),
         propertyId: String(row.property_id),
         propertyTitle: String(row.property_title),
         preferredDate: String(row.preferred_date),
+        timeSlot: String(row.time_slot),
+        visitors: Number(row.visitors),
+        visitType: row.visit_type === "virtual" ? "virtual" : "physical",
         status: row.status as AccountBooking["status"],
         createdAt: String(row.created_at),
+        updatedAt: String(row.updated_at),
+        cancelledAt: (row.cancelled_at as string | null) ?? null,
       })),
       interiorConfigurations: (interiorResult.data ?? []).map((row) => ({
         id: String(row.id),
@@ -261,6 +274,35 @@ export const supabaseAccountGateway: AccountGateway = {
       .single();
     if (error || !data) throw new Error(error?.message ?? "Unable to save.");
     return mapEnquiry(data as Record<string, unknown>);
+  },
+
+  async createBooking(
+    userId: string,
+    input: Omit<import("@/types/booking").BookingInput, "userId">,
+  ) {
+    return createSupabaseBooking({ ...input, userId });
+  },
+
+  async rescheduleBooking(
+    userId: string,
+    bookingId: string,
+    preferredDate: string,
+    timeSlot: import("@/types/booking").TimeSlotId,
+  ) {
+    return rescheduleSupabaseBooking(
+      userId,
+      bookingId,
+      preferredDate,
+      timeSlot,
+    );
+  },
+
+  async cancelBooking(userId: string, bookingId: string) {
+    return cancelSupabaseBooking(userId, bookingId);
+  },
+
+  async getSlotAvailability(propertyId: string, date: string) {
+    return getSupabaseSlotAvailability(propertyId, date);
   },
 
   async saveInteriorConfiguration(
