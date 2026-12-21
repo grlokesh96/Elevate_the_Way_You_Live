@@ -36,4 +36,15 @@ export type {
   FloorPlanWindow,
   FurnishingMode,
   RoomRect,
-} from "./floor-plan";
+} from "./floor-plan";export type {
+  CustomizationCostLine,
+  CustomizationEstimate,
+  FlooringId,
+  FurnitureStyleId,
+  LightingModeId,
+  TourComparisonMode,
+  TourHotspot,
+  TourRoomInfo,
+  VirtualTourPreferences,
+  WallColorId,
+} from "./virtual-tour";

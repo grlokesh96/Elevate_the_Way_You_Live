@@ -9,6 +9,7 @@ import {
   Compass,
   Layers3,
   Maximize2,
+  Play,
   Sofa,
   Square,
   WandSparkles,
@@ -28,6 +29,7 @@ import {
   demoFloorPlanLayouts,
 } from "@/data/floor-plans";
 import { useFloorPlanUrlSync } from "@/hooks/use-floor-plan-url-sync";
+import { getVirtualTourLink } from "@/lib/virtual-tour-links";
 import { useMounted, usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import {
   resolveFloorPlanContext,
@@ -466,6 +468,20 @@ export function FloorPlanExplorer({
                     <Link href="/explore-3d?tower=A&floor=12&unit=A-12-03">
                       <Building2 aria-hidden="true" className="h-4 w-4" />
                       Sky Gardens explorer
+                    </Link>
+                  </Button>
+                  <Button asChild variant="outline" className="w-full">
+                    <Link
+                      href={getVirtualTourLink({
+                        unitId: unitId,
+                        layoutId: layoutId,
+                        roomId: selectedRoomId,
+                        tower,
+                        floor,
+                      })}
+                    >
+                      <Play aria-hidden="true" className="h-4 w-4" />
+                      Virtual interior tour
                     </Link>
                   </Button>
                 </div>

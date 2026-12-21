@@ -18,14 +18,15 @@ export interface SiteLink {
 
 /**
  * Only routes that exist in the current phase are exposed.
- * Properties, Projects, Virtual Tour, Contact, Wishlist, Login and
- * Schedule a Visit remain hidden until their destinations are built.
+ * Contact, Wishlist, Login and Schedule a Visit remain hidden until their
+ * destinations are built.
  */
 export const PRIMARY_NAV_LINKS: SiteLink[] = [
   { label: "Home", href: "/" },
   { label: "Properties", href: "/properties" },
   { label: "Projects", href: "/projects" },
   { label: "3D Explorer", href: "/explore-3d" },
+  { label: "Virtual Tour", href: "/virtual-tour" },
   { label: "Floor Plans", href: "/floor-plans" },
   { label: "About Us", href: "/about" },
 ];
@@ -44,6 +45,7 @@ export const HOME_SECTION_LINKS: SiteLink[] = [
   { label: "Property Search", href: "/#properties" },
   { label: "Featured 3D Project", href: "/#project-3d" },
   { label: "Interactive Floor Plans", href: "/floor-plans" },
+  { label: "Virtual Interior Tour", href: "/virtual-tour" },
   { label: "Sky Gardens Explorer", href: "/explore-3d" },
   { label: "Amenities", href: "/#amenities" },
   { label: "Location Advantages", href: "/#location" },
