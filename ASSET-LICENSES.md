@@ -163,9 +163,26 @@ The catalogue reuses existing original raster images. It does not add stock
 photography, remote image URLs, external map imagery, fake registration
 numbers or real contact details.
 
+## Phase 06 procedural virtual tour assets
+
+All Phase 06 imagery is generated at runtime from code. No panoramic
+photograph, HDRI, external texture, 3D model or paid asset is used or implied.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `src/components/3d/virtual-tour-scene.tsx` | Original 360° interior camera, room shell, hotspots and transitions | Project-owned original code |
+| `src/components/3d/interior-furniture.tsx` | Original procedural furniture with Modern, Contemporary, Minimalist and Luxury material variants | Project-owned original code |
+| `src/components/3d/tour-lighting.tsx` | Original morning, afternoon, sunset and night lighting rigs | Project-owned original code |
+| `src/lib/procedural-materials.ts` | Original canvas-generated marble, wood, granite and ceramic textures | Project-owned original code |
+| `src/lib/virtual-tour-rooms.ts` | Original room graph, hotspots, labels and cost model | Project-owned original code |
+
+The tour reuses the Phase 05 room coordinates and wall/floor geometry. It does
+not present ordinary flat photographs as 360° panoramas. All customization
+rates are illustrative and explicitly labelled as such.
+
 ## Models, brochures and future assets
 
 No GLB/glTF models, panoramas, HDR environment maps or texture maps are
-included in Phases 01–04. Those directories will be introduced only when their
+included in Phases 01–06. Those directories will be introduced only when their
 features are implemented, with their own licence records. PDF brochures are
 now included and documented above.

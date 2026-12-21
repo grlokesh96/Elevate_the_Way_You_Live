@@ -28,10 +28,11 @@ catalogue, and six dimensioned interactive floor-plan layouts shared between
 | `/properties` | Full property catalogue with filters, sorting, views, pagination and map |
 | `/properties/[slug]` | 15 dedicated property detail pages with gallery, 3D, walkthrough, EMI and brochures |
 | `/floor-plans` | Six dimensioned layouts in 2D and 3D with shared room selection |
+| `/virtual-tour` | Procedural 360° interior tour with per-property customization |
 | Any unknown URL | Branded 404 page with working recovery links |
 
-Future routes — Properties, Virtual Tour, Contact Us, Wishlist, Login and
-Schedule a Visit — remain hidden until their pages work. Homepage calls to
+Future routes — Contact Us, Wishlist, Login and Schedule a Visit — remain
+hidden until their pages work. Homepage calls to
 action use real in-page destinations such as `/#properties`, `/#project-3d`,
 `/#amenities`, `/#location` and `/#contact`. No visible control is a dead link.
 
@@ -129,11 +130,38 @@ apartment layouts:
 - Explorer and property quick-view dialogs remain available alongside the
   dedicated studio
 
-## Phase 06 candidates
+## Phase 06: procedural virtual interior tour
 
-Comparison, virtual tour, EMI and visit actions are already available locally.
-Full comparison, virtual-tour, authentication, account and production visit
-routes remain future work and stay hidden until they are complete.
+The `/virtual-tour` route reuses the Phase 05 floor geometry to build a
+procedural 360° walkthrough without panoramic photographs or external models:
+
+- Entrance, living, dining, modular kitchen, bedrooms, bathrooms, balcony,
+  utility, study, lounge and terrace spaces where present in the layout
+- Room-to-room hotspots, a room selection menu, previous/next controls, a mini
+  floor plan and touch gestures
+- Drag/touch 360° look-around, wheel/pinch zoom, keyboard arrow look, auto-rotate,
+  full-screen and smooth camera transitions
+- Room information with dimensions and area derived from the same floor model
+- No-WebGL fallback to the accessible room menu and mini plan
+
+### Interior customization
+
+- Wall colours: Ivory, Beige, White, Grey, Olive Green
+- Flooring: Italian Marble, Wooden Flooring, Granite, Ceramic Tiles
+- Furniture: Modern, Contemporary, Minimalist, Luxury
+- Lighting: Morning, Afternoon, Sunset, Night
+- Reset customization, explicit save, before/after comparison and an
+  **illustrative** estimated cost breakdown
+
+Preferences are stored per property and layout in `localStorage` under
+`elevora-virtual-tour-preferences`. Another property or layout is unaffected.
+All textures, materials, furniture, lighting and geometry are generated in
+code. No ordinary flat photograph is presented as a 360° panorama.
+
+## Phase 07 candidates
+
+Full comparison, authentication, accounts and production visit routes remain
+future work and stay hidden until they are complete.
 
 ## Run locally
 
@@ -228,13 +256,15 @@ public/images/               Original, locally stored architectural imagery
 src/
   app/                       App Router pages and global styles
   components/
-    3d/                      Procedural building, scenes and WebGL detection
+    3d/                      Procedural building, scenes, floor plans and virtual tour
     animations/              GSAP, Motion and Lenis primitives
+    floor-plans/             Shared 2D/3D floor-plan explorer
     forms/                   Local enquiry and newsletter forms
     home/                    Homepage sections, map and dialogs
     layout/                  Header, footer, logo and policy layout
     properties/              Property cards and preview dialog
     ui/                      Button, dialog, form and checkbox primitives
+    virtual-tour/            Procedural tour, mini map and customization
   constants/                 Brand, navigation, amenities and statuses
   data/                      15 listings, project graph and editorial content
   hooks/                     Reduced-motion and hydration-safe hooks

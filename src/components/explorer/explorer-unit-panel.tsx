@@ -9,6 +9,7 @@ import {
   Compass,
   Layers3,
   MapPin,
+  Play,
   Maximize2,
   Ruler,
 } from "lucide-react";
@@ -38,6 +39,7 @@ import {
 } from "@/data/inventory";
 import { resolveFloorPlanIdForInventoryUnit } from "@/data/floor-plans";
 import { getFloorPlanLink } from "@/lib/floor-plan-context";
+import { getVirtualTourLink } from "@/lib/virtual-tour-links";
 import { formatAreaSqft, formatInr, cn } from "@/lib/utils";
 import type { InventoryUnit } from "@/types";
 
@@ -278,6 +280,22 @@ export function ExplorerUnitPanel({
               >
                 <Layers3 aria-hidden="true" className="h-4 w-4" />
                 Interactive plan
+              </Link>
+            </Button>
+            <Button asChild variant="outline">
+              <Link
+                href={getVirtualTourLink({
+                  unitId: unit.id,
+                  layoutId: resolveFloorPlanIdForInventoryUnit(
+                    unit.sequence,
+                    unit.configuration,
+                  ),
+                  tower: unit.towerCode,
+                  floor: unit.floorNumber,
+                })}
+              >
+                <Play aria-hidden="true" className="h-4 w-4" />
+                Virtual tour
               </Link>
             </Button>
             <Dialog>
