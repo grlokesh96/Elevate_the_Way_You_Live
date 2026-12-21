@@ -84,10 +84,17 @@ export function SiteHeader() {
   const solid = isScrolled || isOpen;
 
   return (
-    <header
-      ref={headerRef}
+    <>
+      <div
+        id="elevora-announcement"
+      className="relative z-[60] hidden bg-champagne px-4 py-2 text-center font-sans text-[10px] font-semibold uppercase tracking-[0.22em] text-midnight sm:block"
+    >
+      Demonstration website — all properties and contact details are fictional.
+    </div>
+      <header
+        ref={headerRef}
       className={cn(
-        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-500",
+        "fixed inset-x-0 top-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-500 sm:top-[33px]",
         solid
           ? "border-white/10 bg-midnight/95 backdrop-blur-md"
           : "border-transparent bg-transparent",
@@ -229,6 +236,7 @@ export function SiteHeader() {
           </div>
         </div>
       ) : null}
-    </header>
+      </header>
+    </>
   );
 }

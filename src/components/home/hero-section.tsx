@@ -22,7 +22,10 @@ export function HeroSection() {
           <h1 className="animate-elevora-rise-delayed mt-7 font-display text-[clamp(3.6rem,9vw,8.5rem)] leading-[0.92] tracking-[-0.015em] [text-wrap:balance]">
             {SITE.tagline}
           </h1>
-          <p className="animate-elevora-rise-late mt-8 max-w-xl text-base leading-8 text-ivory/75 sm:text-lg">
+          <p
+            id="elevora-hero-subtitle"
+            className="animate-elevora-rise-late mt-8 max-w-xl text-base leading-8 text-ivory/75 sm:text-lg"
+          >
             Discover thoughtfully designed homes that redefine modern luxury.
           </p>
           <div className="animate-elevora-rise-late mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">

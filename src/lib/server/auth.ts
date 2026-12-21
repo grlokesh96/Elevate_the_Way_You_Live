@@ -125,8 +125,9 @@ export async function getServerProfile(): Promise<Profile | null> {
 export function getSessionCookieOptions() {
   return {
     httpOnly: true,
-    sameSite: "lax" as const,
+    sameSite: "strict" as const,
     secure: process.env.NODE_ENV === "production",
+    priority: "high" as const,
     path: "/",
   };
 }
