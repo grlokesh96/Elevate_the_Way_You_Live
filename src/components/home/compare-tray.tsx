@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { Columns3, X } from "lucide-react";
 import { useState } from "react";
 
@@ -59,6 +60,9 @@ export function CompareTray() {
             disabled={listings.length < 2}
           >
             Compare {listings.length > 1 ? `${listings.length} homes` : "homes"}
+          </Button>
+          <Button asChild size="sm" variant="outline">
+            <Link href="/compare">Full comparison</Link>
           </Button>
           <button
             type="button"
