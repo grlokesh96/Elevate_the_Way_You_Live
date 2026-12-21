@@ -207,6 +207,67 @@ export interface InventoryUnit extends Unit {
   interiorImage: ListingImage;
 }
 
+export interface PropertySpecification {
+  group: string;
+  label: string;
+  value: string;
+}
+
+export interface PaymentMilestone {
+  id: string;
+  label: string;
+  /** Percentage of the indicative price. */
+  percentage: number;
+  note: string;
+}
+
+export interface NearbyLandmark {
+  id: string;
+  name: string;
+  category: "school" | "hospital" | "metro" | "it-park" | "mall" | "airport" | "highway";
+  distanceKm: number;
+  travelTime: string;
+}
+
+export interface ConstructionStage {
+  id: string;
+  label: string;
+  percentage: number;
+  status: "complete" | "in-progress" | "upcoming";
+  date: string;
+}
+
+export interface DemonstrationAgent {
+  id: string;
+  name: string;
+  role: string;
+  phone: string;
+  email: string;
+  languages: string[];
+  /** Always true. Displayed prominently wherever the agent is shown. */
+  isFictional: boolean;
+}
+
+export interface ListingDetail {
+  listingId: EntityId;
+  /** ISO date used by the Newest sort. */
+  publishedAt: string;
+  updatedAt: string;
+  /** Local, generated PDF path under /brochures. */
+  brochureFile: string;
+  /** Local, generated SVG master plan under /floor-plans. */
+  masterPlanFile: string;
+  /** Whether the procedural 3D preview is available for this listing. */
+  supports3d: boolean;
+  /** Indicative construction completion for the progress display. */
+  constructionProgress: number;
+  constructionStages: ConstructionStage[];
+  specifications: PropertySpecification[];
+  landmarks: NearbyLandmark[];
+  paymentPlan: PaymentMilestone[];
+  agent: DemonstrationAgent;
+}
+
 export interface LocalSaveReceipt {
   reference: string;
   kind: "enquiry" | "visit" | "newsletter";

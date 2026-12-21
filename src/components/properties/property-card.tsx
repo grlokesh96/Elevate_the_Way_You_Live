@@ -1,10 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import {
-  AnimatePresence,
-  motion,
-} from "motion/react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Bath,
   BedDouble,
@@ -24,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import { PROJECT_STATUS_LABELS } from "@/constants/property";
 import { PROPERTY_CATEGORY_LABELS } from "@/constants/site";
 import { useMounted } from "@/hooks/use-reduced-motion";
+import { getProjectById } from "@/data";
 import { formatAreaSqft, formatInr, formatInrCrore, cn } from "@/lib/utils";
 import {
   MAX_COMPARE_ITEMS,
@@ -34,7 +33,18 @@ import type { Listing } from "@/types";
 
 type PreviewTab = "gallery" | "3d" | "details";
 
-export function PropertyCard({ listing }: { listing: Listing }) {
+interface PropertyCardProps {
+  listing: Listing;
+  /** When supplied, "View Details" navigates to the full property route. */
+  detailsHref?: string;
+  variant?: "grid" | "list";
+}
+
+export function PropertyCard({
+  listing,
+  detailsHref,
+  variant = "grid",
+}: PropertyCardProps) {
   const [imageIndex, setImageIndex] = useState(0);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewTab, setPreviewTab] = useState<PreviewTab>("gallery");
@@ -47,6 +57,9 @@ export function PropertyCard({ listing }: { listing: Listing }) {
   const toggleCompare = useElevoraStore((state) => state.toggleCompare);
 
   const gallery = listing.gallery.length > 0 ? listing.gallery : [listing.image];
+  const project = listing.projectId ? getProjectById(listing.projectId) : null;
+  const resolvedDetailsHref = detailsHref ?? `/properties/${listing.slug}`;
+  const isList = variant === "list";
   const wishlisted = mounted && wishlistIds.includes(listing.id);
   const compared = mounted && compareIds.includes(listing.id);
   const statusLabel =
@@ -73,10 +86,18 @@ export function PropertyCard({ listing }: { listing: Listing }) {
         animate={{ opacity: 1, y: 0 }}
         exit={{ opacity: 0, y: -16 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="group flex h-full flex-col border border-midnight/12 bg-white"
+        className={cn(
+          "group flex h-full border border-midnight/12 bg-white",
+          isList ? "flex-col sm:flex-row" : "flex-col",
+        )}
         data-listing-id={listing.id}
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-charcoal">
+        <div
+          className={cn(
+            "relative overflow-hidden bg-charcoal",
+            isList ? "aspect-[4/3] shrink-0 sm:aspect-auto sm:w-[42%]" : "aspect-[4/3]",
+          )}
+        >
           <AnimatePresence mode="wait" initial={false}>
             <motion.div
               key={`${listing.id}-${imageIndex}`}
@@ -170,9 +191,17 @@ export function PropertyCard({ listing }: { listing: Listing }) {
           <h3 className="mt-4 font-display text-[1.75rem] leading-tight text-midnight sm:text-3xl">
             {listing.title}
           </h3>
-          <p className="mt-3 flex items-center gap-2 text-xs text-charcoal/65">
+          <p className="mt-3 flex flex-wrap items-center gap-2 text-xs text-charcoal/65">
             <MapPin aria-hidden="true" className="h-3.5 w-3.5 text-champagne" />
             {listing.location.locality}, Hyderabad
+            {project ? (
+              <Link
+                href={`/projects/${project.slug}`}
+                className="ml-1 border-b border-midnight/25 font-sans text-[9px] uppercase tracking-[0.18em] text-charcoal/70 transition-colors hover:border-champagne hover:text-midnight"
+              >
+                {project.name}
+              </Link>
+            ) : null}
           </p>
           <p className="mt-4 text-sm leading-7 text-charcoal/65">
             {listing.summary}
@@ -218,14 +247,11 @@ export function PropertyCard({ listing }: { listing: Listing }) {
           ) : null}
 
           <div className="mt-auto grid grid-cols-2 gap-2 pt-7">
-            <Button
-              type="button"
-              variant="dark"
-              size="sm"
-              onClick={() => openPreview("details")}
-            >
-              <Maximize2 aria-hidden="true" className="h-3.5 w-3.5" />
-              View Details
+            <Button asChild variant="dark" size="sm">
+              <Link href={resolvedDetailsHref}>
+                <Maximize2 aria-hidden="true" className="h-3.5 w-3.5" />
+                View Details
+              </Link>
             </Button>
             <Button
               type="button"

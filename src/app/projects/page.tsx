@@ -57,7 +57,7 @@ export default function ProjectsPage() {
         <Container className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="max-w-2xl text-sm leading-7 text-charcoal/65">
             Looking for individual residences instead? The homepage search
-            filters all 12 fictional Elevora listings with local-only
+            filters all 15 fictional Elevora listings with local-only
             enquiries.
           </p>
           <Button asChild variant="dark">

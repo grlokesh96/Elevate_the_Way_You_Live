@@ -93,7 +93,7 @@ export function SiteHeader() {
       <div className="mx-auto flex h-20 w-full max-w-[1440px] items-center justify-between px-6 sm:px-10 lg:px-16">
         <Logo />
 
-        <nav aria-label="Primary navigation" className="hidden md:block">
+        <nav aria-label="Primary navigation" className="hidden lg:block">
           <ul className="flex items-center gap-10">
             {PRIMARY_NAV_LINKS.map((link) => {
               const active = pathname === link.href;
@@ -117,7 +117,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="hidden md:block">
+        <div className="hidden lg:block">
           <Button asChild variant="outline" size="sm">
             <Link href={RESIDENCES_LINK.href}>{RESIDENCES_LINK.label}</Link>
           </Button>
@@ -126,7 +126,7 @@ export function SiteHeader() {
         <button
           ref={toggleRef}
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center text-ivory transition-colors hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne md:hidden"
+          className="inline-flex h-11 w-11 items-center justify-center text-ivory transition-colors hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne lg:hidden"
           aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
@@ -146,7 +146,7 @@ export function SiteHeader() {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
-          className="fixed inset-x-0 bottom-0 top-20 border-t border-white/10 bg-midnight md:hidden"
+          className="fixed inset-x-0 bottom-0 top-20 border-t border-white/10 bg-midnight lg:hidden"
         >
           <div className="flex h-full flex-col overflow-y-auto px-6 pb-10 pt-6 sm:px-10">
             <nav aria-label="Mobile primary navigation">

@@ -23,6 +23,7 @@ export interface SiteLink {
  */
 export const PRIMARY_NAV_LINKS: SiteLink[] = [
   { label: "Home", href: "/" },
+  { label: "Properties", href: "/properties" },
   { label: "Projects", href: "/projects" },
   { label: "3D Explorer", href: "/explore-3d" },
   { label: "About Us", href: "/about" },
@@ -38,6 +39,7 @@ export const RESIDENCES_LINK: SiteLink = {
  * Used by the footer and calls to action; future route links stay hidden.
  */
 export const HOME_SECTION_LINKS: SiteLink[] = [
+  { label: "All Properties", href: "/properties" },
   { label: "Property Search", href: "/#properties" },
   { label: "Featured 3D Project", href: "/#project-3d" },
   { label: "Sky Gardens Explorer", href: "/explore-3d" },

@@ -282,7 +282,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-real-properties",
     question: "Are the properties on Elevora real?",
     answer:
-      "No. Elevora is a demonstration luxury real estate website. All 12 listings, projects, towers, floors, units, prices, availability, testimonials and contact details are fictional and must not be used for purchasing or investment decisions.",
+      "No. Elevora is a demonstration luxury real estate website. All 15 listings, projects, towers, floors, units, prices, availability, testimonials and contact details are fictional and must not be used for purchasing or investment decisions.",
   },
   {
     id: "faq-enquiry",
@@ -300,7 +300,7 @@ export const FAQ_ITEMS: FaqItem[] = [
     id: "faq-search",
     question: "Can I search by budget, possession and amenities?",
     answer:
-      "Yes. The in-page search filters the 12 demonstration listings by location, property type, budget, bedrooms, area, construction status, possession and amenities. Results update instantly and can be reset with one click.",
+      "Yes. The in-page search filters the 15 demonstration listings by location, property type, budget, bedrooms, area, construction status, possession and amenities. Results update instantly and can be reset with one click.",
   },
   {
     id: "faq-wishlist",
