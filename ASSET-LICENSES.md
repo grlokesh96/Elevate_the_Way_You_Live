@@ -239,9 +239,26 @@ library is used. All booking references, customer details and appointment
 slots are fictional. No real SMS, email, WhatsApp or calendar invitations are
 sent.
 
+## Phase 10 production assets
+
+Phase 10 adds original application configuration, service-worker code and
+metadata routes. No third-party assets, fonts, trackers or paid monitoring
+services are introduced.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `public/sw.js` | Original Elevora service worker | Project-owned original code |
+| `src/app/sitemap.ts`, `robots.ts`, `manifest.ts` | Original metadata routes | Project-owned original code |
+| `src/app/error.tsx`, `global-error.tsx`, `src/app/offline` | Original recovery UI | Project-owned original code |
+| `next.config.ts` | Original security/caching configuration | Project-owned original code |
+
+The offline cache contains only local Elevora assets. It does not cache
+third-party map tiles or API requests, and it does not cache authenticated API
+responses. No analytics, advertising or error-reporting service is enabled.
+
 ## Models, brochures and future assets
 
 No GLB/glTF models, panoramas, HDR environment maps or texture maps are
-included in Phases 01–09. Those directories will be introduced only when their
-features are implemented, with their own licence records. PDF brochures are
-now included and documented above.
+included in Phases 01–10. Those directories will be introduced only if future
+work requires them, with their own licence records. PDF brochures are now
+included and documented above.

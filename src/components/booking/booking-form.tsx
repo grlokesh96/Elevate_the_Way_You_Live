@@ -12,7 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/form-controls";
@@ -76,7 +76,6 @@ export function BookingForm({
     register,
     handleSubmit,
     control,
-    watch,
     setValue,
     reset,
     formState: { errors, isSubmitting },
@@ -96,10 +95,10 @@ export function BookingForm({
     },
   });
 
-  const propertyId = watch("propertyId");
-  const preferredDate = watch("preferredDate");
-  const selectedSlot = watch("timeSlot");
-  const visitType = watch("visitType");
+  const propertyId = useWatch({ control, name: "propertyId" });
+  const preferredDate = useWatch({ control, name: "preferredDate" });
+  const selectedSlot = useWatch({ control, name: "timeSlot" });
+  const visitType = useWatch({ control, name: "visitType" });
   const property = getListingById(propertyId);
 
   const dates = useMemo(

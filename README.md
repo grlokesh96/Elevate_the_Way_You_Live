@@ -3,13 +3,14 @@
 **Elevate the Way You Live.**
 
 Elevora is a fictional luxury real estate website for Hyderabad, India. This
-repository contains Phases 01–08 plus **Phase 09 of 10**: an interactive 3D
+repository contains Phases 01–09 plus **Phase 10 of 10**: an interactive 3D
 homepage, 15 demo listings, in-page property search, local-only enquiry
 receipts, a procedural featured project, amenities, a free-compatible map, the
 full editorial homepage, a 240-home 3D masterplan, a complete property
 catalogue, six dimensioned interactive floor-plan layouts, a procedural
 virtual interior tour, guest property tools, a local/Supabase authentication
-and dashboard system, site-visit booking, and an admin console.
+and dashboard system, site-visit booking, an admin console, and production
+hardening for performance, accessibility, security and SEO.
 
 > **Demonstration only.** Every residence, project, tower, floor, unit, room,
 > price, dimension, image, testimonial and contact detail is fictional. Nothing
@@ -49,6 +50,8 @@ and dashboard system, site-visit booking, and an admin console.
 | `/admin/enquiries` | Enquiry lead management |
 | `/admin/customers` | Customer and lead profiles |
 | `/admin/content` | Amenities, testimonials and site content |
+| `/offline` | Offline fallback for the service worker |
+| `/robots.txt`, `/sitemap.xml`, `/manifest.webmanifest` | SEO and install metadata |
 | Any unknown URL | Branded 404 page with working recovery links |
 
 All phase-scoped destinations are now connected. Phase 10 will focus on
@@ -366,10 +369,65 @@ immediately in that browser. Supabase mode writes to policy-protected tables.
 cross-customer booking writes and admin override. `npm run test:seed` confirms
 the Phase 09 migration applies cleanly and bookings remain empty.
 
-## Phase 10 candidates
+## Phase 10: production hardening and final polish
 
-Production hardening, admin analytics exports, email notifications and final
-polish remain future work. No real messages are sent in this phase.
+Phase 10 completes the 10-phase build with performance, accessibility, SEO,
+security and operational checks.
+
+### Performance and delivery
+
+- Next.js image optimization with AVIF/WebP, responsive device sizes and
+  long-lived immutable caching for local images, brochures and floor plans
+- `optimizePackageImports` for Three.js, Drei, Motion, GSAP, Lucide and MapLibre
+- Dynamic imports for all heavy 3D scenes and map experiences
+- Route-level loading states for admin, dashboard, explorer, floor plans and
+  virtual tour
+- Service worker for offline-capable static pages, images and brochures, with
+  an explicit offline route and a non-blocking offline indicator
+- `poweredByHeader` disabled, compression enabled and React strict mode on
+
+### Accessibility and resilience
+
+- Skip link, semantic landmarks, visible focus, keyboard room selection,
+  reduced-motion support and accessible dialogs/forms
+- Branded `error.tsx` and `global-error.tsx` recovery states with references
+- Branded 404 remains in place
+- No dead `#` links, no real messages, no fake regulatory numbers
+- Offline fallback for uncached pages and maps; local demo data still works
+- Lint passes with zero warnings, including the React Hook Form compiler check
+
+### SEO and installability
+
+- `sitemap.xml` includes public static pages, all 15 properties and all 16
+  projects
+- `robots.txt` allows the public site and excludes admin, dashboard, auth and
+  API routes
+- Web app manifest with Elevora branding and the original SVG icon
+- Canonical metadata, Open Graph, Twitter cards, `en-IN` locale and
+  format detection disabled for phone/email auto-linking
+- `NEXT_PUBLIC_SITE_URL` is optional for canonical production URLs
+
+### Security headers
+
+`next.config.ts` applies these headers to every route:
+
+- `X-Frame-Options: SAMEORIGIN`
+- `X-Content-Type-Options: nosniff`
+- `Referrer-Policy: strict-origin-when-cross-origin`
+- `Permissions-Policy: camera=(), microphone=(), geolocation=(self), interest-cohort=()`
+- `Cross-Origin-Opener-Policy: same-origin`
+- `X-DNS-Prefetch-Control: on`
+
+Auth cookies use `httpOnly`, `sameSite: strict`, `priority: high` and `secure`
+in production. No service-role key is exposed to client code. The `/api/health`
+endpoint reports service metadata and database connectivity with
+`Cache-Control: no-store`.
+
+### Validation
+
+Phase 10 adds tests for robots, sitemap, manifest, security headers, image
+optimization, offline indication, admin content synchronization and the health
+endpoint. The full suite runs alongside the RLS and seed checks.
 
 ## Run locally
 
