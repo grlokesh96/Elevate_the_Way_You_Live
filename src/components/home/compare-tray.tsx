@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/dialog";
 import { PROJECT_STATUS_LABELS } from "@/constants/property";
 import { PROPERTY_CATEGORY_LABELS } from "@/constants/site";
-import { getListingById } from "@/data";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 import { useMounted } from "@/hooks/use-reduced-motion";
 import { formatAreaSqft, formatInr, formatInrCrore } from "@/lib/utils";
 import {
@@ -30,12 +30,14 @@ export function CompareTray() {
   const compareIds = useElevoraStore((state) => state.compareIds);
   const removeFromCompare = useElevoraStore((state) => state.removeFromCompare);
   const clearCompare = useElevoraStore((state) => state.clearCompare);
+  const properties = useAdminDataStore((state) => state.properties);
   const [open, setOpen] = useState(false);
 
   if (!mounted || compareIds.length === 0) return null;
 
+
   const listings = compareIds
-    .map((id) => getListingById(id))
+    .map((id) => properties.find((listing) => listing.id === id))
     .filter((listing) => listing !== undefined);
 
   return (

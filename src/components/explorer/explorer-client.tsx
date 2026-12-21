@@ -18,10 +18,9 @@ import { Container, SectionHeading } from "@/components/layout/container";
 import { Button } from "@/components/ui/button";
 import {
   getInventoryAvailabilityCounts,
-  getInventoryUnitById,
-  getInventoryUnitsForTower,
   getTowerByCode,
 } from "@/data/inventory";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 import { useExplorerUrlSync } from "@/hooks/use-explorer-url-sync";
 import { getExplorerSelectionLabel } from "@/lib/explorer-selection";
 import { useExplorerStore } from "@/store/use-explorer-store";
@@ -48,12 +47,13 @@ export function ExplorerClient() {
   const resetCamera = useExplorerStore((state) => state.resetCamera);
   const resetSelection = useExplorerStore((state) => state.resetSelection);
 
+  const inventoryUnits = useAdminDataStore((state) => state.inventoryUnits);
   const selectedUnit = selection.unitId
-    ? (getInventoryUnitById(selection.unitId) ?? null)
+    ? (inventoryUnits.find((unit) => unit.id === selection.unitId) ?? null)
     : null;
   const tower = getTowerByCode(selection.tower);
   const counts = getInventoryAvailabilityCounts(
-    getInventoryUnitsForTower(selection.tower),
+    inventoryUnits.filter((unit) => unit.towerCode === selection.tower),
   );
 
   const selectTower = (code: TowerCode) => setTower(code);

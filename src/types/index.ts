@@ -36,7 +36,9 @@ export type {
   FloorPlanWindow,
   FurnishingMode,
   RoomRect,
-} from "./floor-plan";export type {
+} from "./floor-plan";
+
+export type {
   CustomizationCostLine,
   CustomizationEstimate,
   FlooringId,
@@ -65,3 +67,13 @@ export type {
   SignUpInput,
   UserRole,
 } from "./auth";
+
+export type {
+  Booking,
+  BookingInput,
+  BookingResult,
+  BookingStatus,
+  SlotAvailability,
+  TimeSlotId,
+  VisitType,
+} from "./booking";

@@ -11,6 +11,7 @@ import { useAuth } from "@/components/auth/auth-provider";
 import {
   PRIMARY_NAV_LINKS,
   RESIDENCES_LINK,
+  SCHEDULE_VISIT_LINK,
   SITE,
 } from "@/constants/site";
 import { cn } from "@/lib/utils";
@@ -136,6 +137,11 @@ export function SiteHeader() {
             </Link>
           )}
           <Button asChild variant="outline" size="sm">
+            <Link href={SCHEDULE_VISIT_LINK.href}>
+              {SCHEDULE_VISIT_LINK.label}
+            </Link>
+          </Button>
+          <Button asChild variant="outline" size="sm">
             <Link href={RESIDENCES_LINK.href}>{RESIDENCES_LINK.label}</Link>
           </Button>
         </div>
@@ -195,6 +201,11 @@ export function SiteHeader() {
               <Button asChild variant="default" size="lg">
                 <Link href={RESIDENCES_LINK.href} onClick={closeMenu}>
                   {RESIDENCES_LINK.label}
+                </Link>
+              </Button>
+              <Button asChild variant="outline" size="lg">
+                <Link href={SCHEDULE_VISIT_LINK.href} onClick={closeMenu}>
+                  {SCHEDULE_VISIT_LINK.label}
                 </Link>
               </Button>
               <Button asChild variant="outline" size="lg">

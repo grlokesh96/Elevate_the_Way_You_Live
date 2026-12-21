@@ -2,6 +2,13 @@ import type { AccountData, AccountEnquiry } from "@/types/auth";
 import { DEMO_AUTH_STORAGE } from "@/constants/auth";
 import { getLocalReceipts } from "@/lib/local-receipts";
 import { getRecentlyViewed } from "@/lib/recently-viewed";
+import {
+  cancelLocalBooking,
+  createLocalBooking,
+  getLocalSlotAvailability,
+  rescheduleLocalBooking,
+  toAccountBookings,
+} from "@/services/booking/local-booking";
 
 interface LocalAccountRecord {
   initialized: boolean;
@@ -167,6 +174,29 @@ export const localAccountGateway = {
       if (claimGuestCategory(userId, "recently-viewed")) {
         record.recentlyViewedIds = getRecentlyViewed();
       }
+      if (claimGuestCategory(userId, "bookings") && typeof window !== "undefined") {
+        try {
+          const stored = window.localStorage.getItem("elevora-demo-bookings");
+          if (stored) {
+            const parsed = JSON.parse(stored) as {
+              bookings?: { userId: string }[];
+            };
+            if (parsed.bookings) {
+              const migrated = parsed.bookings.map((booking) =>
+                booking.userId === "guest-local"
+                  ? { ...booking, userId }
+                  : booking,
+              );
+              window.localStorage.setItem(
+                "elevora-demo-bookings",
+                JSON.stringify({ bookings: migrated }),
+              );
+            }
+          }
+        } catch {
+          // Guest bookings remain in local storage if migration fails.
+        }
+      }
       if (claimGuestCategory(userId, "tour")) {
         record.interiorConfigurations = [
           ...readGuestTourConfigurations(),
@@ -188,7 +218,7 @@ export const localAccountGateway = {
       recentlyViewedIds: record.recentlyViewedIds,
       emiListingId: record.emiListingId,
       enquiries: record.enquiries,
-      bookings: record.bookings,
+      bookings: toAccountBookings(userId),
       interiorConfigurations: record.interiorConfigurations,
       emiCalculations: record.emiCalculations,
     };
@@ -258,6 +288,30 @@ export const localAccountGateway = {
     record.enquiries = [saved, ...record.enquiries].slice(0, 50);
     writeRecord(userId, record);
     return saved;
+  },
+
+  async createBooking(
+    userId: string,
+    input: Omit<import("@/types/booking").BookingInput, "userId">,
+  ) {
+    return createLocalBooking({ ...input, userId });
+  },
+
+  async rescheduleBooking(
+    userId: string,
+    bookingId: string,
+    preferredDate: string,
+    timeSlot: import("@/types/booking").TimeSlotId,
+  ) {
+    return rescheduleLocalBooking(userId, bookingId, preferredDate, timeSlot);
+  },
+
+  async cancelBooking(userId: string, bookingId: string) {
+    return cancelLocalBooking(userId, bookingId);
+  },
+
+  async getSlotAvailability(propertyId: string, date: string) {
+    return getLocalSlotAvailability(propertyId, date);
   },
 
   async saveInteriorConfiguration(

@@ -1,10 +1,16 @@
+"use client";
+
 import { Quote } from "lucide-react";
 
 import { Reveal, StaggerGroup, StaggerItem } from "@/components/animations/reveal";
 import { Container, SectionHeading } from "@/components/layout/container";
-import { SAMPLE_TESTIMONIALS } from "@/data/home-content";
+import { useAdminDataStore } from "@/store/use-admin-data-store";
 
 export function TestimonialsSection() {
+  const testimonials = useAdminDataStore((state) => state.testimonials).filter(
+    (testimonial) => testimonial.isPublished,
+  );
+
   return (
     <section className="bg-ivory py-24 sm:py-32">
       <Container>
@@ -17,7 +23,7 @@ export function TestimonialsSection() {
         </Reveal>
 
         <StaggerGroup className="mt-14 grid gap-8 lg:grid-cols-3">
-          {SAMPLE_TESTIMONIALS.map((testimonial) => (
+          {testimonials.map((testimonial) => (
             <StaggerItem key={testimonial.id} className="h-full">
               <figure className="flex h-full flex-col border-t border-midnight/20 pt-7">
                 <Quote aria-hidden="true" className="h-7 w-7 text-champagne" strokeWidth={1.2} />

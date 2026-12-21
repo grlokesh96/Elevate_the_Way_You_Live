@@ -92,11 +92,17 @@ export interface AccountEnquiry {
 
 export interface AccountBooking {
   id: string;
+  reference: string;
   propertyId: string;
   propertyTitle: string;
   preferredDate: string;
-  status: "requested" | "confirmed" | "cancelled" | "completed";
+  timeSlot: string;
+  visitors: number;
+  visitType: "physical" | "virtual";
+  status: "requested" | "confirmed" | "rescheduled" | "cancelled" | "completed";
   createdAt: string;
+  updatedAt: string;
+  cancelledAt: string | null;
 }
 
 export interface AccountInteriorConfiguration {
@@ -143,4 +149,25 @@ export interface AccountGateway {
     userId: string,
     configuration: Omit<AccountInteriorConfiguration, "id" | "savedAt">,
   ): Promise<AccountInteriorConfiguration>;
+  createBooking(
+    userId: string,
+    input: Omit<
+      import("@/types/booking").BookingInput,
+      "userId"
+    >,
+  ): Promise<import("@/types/booking").BookingResult>;
+  rescheduleBooking(
+    userId: string,
+    bookingId: string,
+    preferredDate: string,
+    timeSlot: import("@/types/booking").TimeSlotId,
+  ): Promise<import("@/types/booking").BookingResult>;
+  cancelBooking(
+    userId: string,
+    bookingId: string,
+  ): Promise<import("@/types/booking").BookingResult>;
+  getSlotAvailability(
+    propertyId: string,
+    date: string,
+  ): Promise<import("@/types/booking").SlotAvailability[]>;
 }

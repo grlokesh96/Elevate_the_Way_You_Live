@@ -154,3 +154,51 @@ export const changePasswordSchema = z
     message: "Passwords do not match.",
     path: ["confirmPassword"],
   });
+
+export const bookingSchema = z.object({
+  fullName: z
+    .string()
+    .trim()
+    .min(2, "Please enter at least 2 characters.")
+    .max(80, "Please keep your name under 80 characters."),
+  email: z
+    .string()
+    .trim()
+    .min(1, "Email is required.")
+    .email("Enter a valid email address."),
+  phone: z
+    .string()
+    .trim()
+    .min(10, "Enter a valid mobile number.")
+    .max(20, "Please keep the phone number under 20 characters.")
+    .regex(/^[+0-9][0-9\s-]{8,18}$/, "Enter a valid mobile number."),
+  propertyId: z.string().min(1, "Select a demonstration property."),
+  preferredDate: z
+    .string()
+    .min(1, "Select a preferred date.")
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Select a valid date."),
+  timeSlot: z.enum(
+    ["10:00", "11:00", "12:00", "14:00", "15:00", "16:00", "17:00"],
+    { error: "Select an available time slot." },
+  ),
+  visitors: z
+    .number()
+    .int("Use a whole number of visitors.")
+    .min(1, "At least one visitor is required.")
+    .max(4, "A maximum of four visitors is allowed."),
+  visitType: z.enum(["physical", "virtual"], {
+    error: "Select a visit type.",
+  }),
+  message: z
+    .string()
+    .trim()
+    .max(600, "Please keep your message under 600 characters.")
+    .optional(),
+  consent: z
+    .boolean()
+    .refine((value) => value === true, {
+      message: "Please acknowledge the demonstration booking terms.",
+    }),
+});
+
+export type BookingFormValues = z.infer<typeof bookingSchema>;
