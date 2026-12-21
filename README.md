@@ -1,93 +1,138 @@
 # Elevora
 
+**Elevate the Way You Live.**
 
+Elevora is a fictional luxury real estate website for Hyderabad, India. This
+repository contains **Phase 01 of 10**: the brand foundation, responsive
+navigation shell, shared property data model, a working home page, an about
+page, and clearly marked draft legal pages.
 
-## Getting started
+> **Demonstration only.** Every residence, project, tower, floor, unit, room,
+> price, dimension, image and contact detail is fictional. Nothing on the site
+> is a real property listing, offer or investment recommendation.
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+## Phase 01 routes
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+| Route | Status |
+| --- | --- |
+| `/` | Working home page with a fictional demonstration collection |
+| `/about` | Working brand story and design principles |
+| `/privacy-policy` | Clearly marked draft privacy policy |
+| `/terms` | Clearly marked draft terms of use |
+| Any unknown URL | Branded 404 page with working recovery links |
 
-## Add your files
+Future navigation destinations — Properties, Projects, Virtual Tour, Contact
+Us, Wishlist, Login and Schedule a Visit — are intentionally **hidden** until
+their pages work. The `View Residences` calls to action link to the working
+`/#residences` section on the home page. No visible control is a dead `#` link.
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## Run locally
 
+Requirements: Node.js 20.9+ (Node 22 LTS recommended) and npm.
+
+```bash
+npm install
+npm run dev
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/lokesh96/Elevate_the_Way_You_Live.git
-git branch -M main
-git push -uf origin main
+
+Open http://localhost:3000. No API keys, Supabase account, paid service or
+external credentials are required.
+
+The local demo is fully static. PostgreSQL is only used by the existing
+platform healthcheck at `GET /api/health`; to enable it locally, copy
+`.env.example` to `.env` and point `DATABASE_URL` at a local PostgreSQL
+instance.
+
+```bash
+cp .env.example .env   # optional, only needed for /api/health
 ```
 
-## Integrate with your tools
+## Scripts
 
-* [Set up project integrations](https://gitlab.com/lokesh96/Elevate_the_Way_You_Live/-/settings/integrations)
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the Next.js development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Serve the production build |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Run TypeScript without emitting files |
+| `npm test` | Run the Vitest suite once |
+| `npm run test:watch` | Run Vitest in watch mode |
 
-## Collaborate with your team
+## Technology
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+- Next.js 16 App Router, React 19 and strict TypeScript
+- Tailwind CSS 4 with the Elevora colour and typography tokens
+- shadcn/ui conventions and Lucide React icons
+- Self-hosted Cormorant Garamond and Inter fonts
+- Vitest, Testing Library and jsdom for tests
+- Drizzle ORM and PostgreSQL retained for the platform healthcheck
 
-## Test and Deploy
+Three.js, React Three Fiber, GSAP, Lenis, Motion, Zustand, Photo Sphere Viewer,
+MapLibre, Supabase, React Hook Form and Zod remain candidates for later phases
+where their features are needed. They are not installed in Phase 01, keeping the
+foundation lean and the local demo free of external dependencies.
 
-Use the built-in continuous integration in GitLab.
+## Shared property model and stable IDs
 
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
+`src/types/property.ts` defines `Listing`, `Project`, `Tower`, `Floor`, `Unit`
+and `Room`, plus supporting category, status, location and image types.
 
-***
+All entities use deterministic string IDs such as
+`listing-aurum-sky-1204` and `unit-aurum-sky-a-1204`. Demo records in
+`src/data/demo-data.ts` are canonical: a future `supabase/seed.sql` must reuse
+these exact IDs, and Supabase queries must map rows back into the same shared
+types. This keeps relationships stable when the data source changes from the
+local demo to Supabase.
 
-# Editing this README
+All demo records are marked `isDemo: true`. Prices are stored as integer Indian
+Rupees (`priceInr`) and areas as square feet (`areaSqft`). Formatting helpers
+live in `src/lib/utils.ts`.
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+## Project structure
 
-## Suggestions for a good README
+```text
+public/
+  images/                 Original, locally stored architectural imagery
+src/
+  app/                    App Router pages, metadata, icon and global styles
+    about/
+    privacy-policy/
+    terms/
+  components/
+    layout/               Header, footer, logo, containers and policy layout
+    properties/           Demonstration listing presentation
+    ui/                   shadcn/ui button primitive
+  constants/              Brand, navigation and category definitions
+  data/                   Fictional demo data and selectors
+  lib/                    Shared utilities and INR/sq-ft formatting
+  types/                  Shared property domain types
+tests/                    Data integrity, navigation and footer tests
+ASSET-LICENSES.md         Asset provenance and licence register
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Feature folders such as `components/3d`, `features`, `hooks`, `services`,
+`store`, `supabase` and `tests` will be introduced only when the phase that
+needs them is implemented.
 
-## Name
-Choose a self-explaining name for your project.
+## Accessibility and quality
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+- Skip link, semantic landmarks and one `main` landmark per page
+- Visible champagne-gold keyboard focus treatment
+- Mobile menu with `aria-expanded`, `aria-controls`, Escape to close, focus
+  restoration and a keyboard focus trap
+- Responsive layouts and reduced-motion support
+- Locally hosted fonts and images, with no third-party runtime requests
+- Branded not-found handling for unknown URLs
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+## Licence and asset provenance
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+See [ASSET-LICENSES.md](./ASSET-LICENSES.md) for the full register of original
+assets, fonts, icons and interface primitives. No paid or unlicensed media is
+used.
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+## Scope boundaries
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+This phase changes website code, assets, tests and local documentation only.
+It does not add CI/CD pipelines, infrastructure configuration, deployment
+credentials or Supabase migrations.

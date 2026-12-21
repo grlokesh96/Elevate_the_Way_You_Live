@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Environment files (local secrets stay local)
+.env
+.env.local
+.env.*.local
+
+# Testing
+coverage/
+
+# Tooling
+.DS_Store
+*.tsbuildinfo
+.eslintcache
+
+# Platform
+.vercel/
