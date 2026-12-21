@@ -104,8 +104,26 @@ free-compatible but not guaranteed; if it fails or WebGL is unavailable, the
 site automatically uses the original schematic map with identical sample data.
 No API key is required.
 
+## Phase 03 masterplan assets
+
+The Sky Gardens explorer uses additional original procedural geometry. No new
+raster images or third-party models were downloaded.
+
+| Asset | Source | Licence / attribution |
+| --- | --- | --- |
+| `src/components/3d/development-masterplan.tsx` | Original Elevora instanced towers, apartments, balconies, roads, parking, clubhouse, pool, pathways, lighting and landscaping | Project-owned original code |
+| `src/components/3d/explorer-scene.tsx` | Original camera presets and interactive scene composition | Project-owned original code |
+| `src/components/3d/explorer-canvas.tsx` | Original poster/WebGL fallback presentation | Project-owned original code |
+| `src/data/inventory.ts` | Original deterministic fictional inventory generator and availability logic | Project-owned original code |
+
+The 3D towers reuse the Phase 02 `SceneEnvironment`, shared types,
+`BuildingTowerSpec` conventions, original scene materials and procedural
+landscaping approach. The masterplan adds instancing for repeated apartment,
+slab, balcony, parking and lighting elements. All project pages reuse the
+original locally stored images listed above.
+
 ## Models, brochures and future assets
 
 No GLB/glTF models, PDF brochures, panoramas, HDR environment maps or texture
-maps are included in Phase 01 or Phase 02. Those directories will be introduced
-only when their features are implemented, with their own licence records.
+maps are included in Phases 01–03. Those directories will be introduced only
+when their features are implemented, with their own licence records.

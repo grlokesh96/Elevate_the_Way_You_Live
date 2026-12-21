@@ -883,6 +883,34 @@ export const demoProjects: Project[] = [
     listingIds: ["listing-cypress-enclave-06-gandipet"],
     isDemo: true,
   },
+  {
+    id: "project-elevora-sky-gardens",
+    slug: "elevora-sky-gardens",
+    name: "Elevora Sky Gardens",
+    category: "luxury-apartment",
+    status: "under-construction",
+    location: {
+      locality: "Kokapet",
+      city: "Hyderabad",
+      state: "Telangana",
+      country: "India",
+      postalCode: "500075",
+      coordinates: { lat: 17.412, lng: 78.334 },
+    },
+    summary:
+      "A fictional three-tower garden district with 240 residences, shaded courts, a clubhouse and a resort-style pool.",
+    image: {
+      src: "/images/hero-elevora.jpg",
+      alt: "Fictional Elevora Sky Gardens towers at blue hour",
+    },
+    towerIds: [
+      "tower-sky-gardens-a",
+      "tower-sky-gardens-b",
+      "tower-sky-gardens-c",
+    ],
+    listingIds: [],
+    isDemo: true,
+  },
 ];
 
 export const demoTowers: Tower[] = [
@@ -1316,6 +1344,10 @@ export function getListingBySlug(slug: string): Listing | undefined {
 
 export function getProjectById(id: string): Project | undefined {
   return demoProjects.find((project) => project.id === id);
+}
+
+export function getProjectBySlug(slug: string): Project | undefined {
+  return demoProjects.find((project) => project.slug === slug);
 }
 
 export function getUnitById(id: string): Unit | undefined {

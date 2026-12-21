@@ -26,9 +26,10 @@ interface ElevoraBuildingProps {
 }
 
 function statusColor(status: BuildingUnitMarker["status"]): string {
-  if (status === "available") return "#c8a96b";
-  if (status === "reserved") return "#a6a29b";
-  return "#5d5a55";
+  if (status === "available") return "#5f9f72";
+  if (status === "reserved") return "#d39a45";
+  if (status === "sold") return "#b05252";
+  return "#777777";
 }
 
 function Tower({

@@ -11,6 +11,11 @@ import { getProjectById } from "@/data";
 import { filterByLocation } from "@/lib/enquiry-events";
 
 const DEVELOPMENTS = [
+  {
+    id: "project-elevora-sky-gardens",
+    label: "Open the 3D explorer",
+    href: "/explore-3d?tower=A&floor=12&unit=A-12-03",
+  },
   { id: "project-aurum-sky", label: "Explore the 3D project", href: "#project-3d" },
   { id: "project-courtyard-villas", label: "View Gandipet residences", href: null },
   { id: "project-ivory-crest", label: "View Jubilee Hills residences", href: null },

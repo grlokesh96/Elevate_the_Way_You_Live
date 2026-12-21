@@ -16,10 +16,16 @@ describe("Phase 02 homepage contract", () => {
       "/#amenities",
       "/#location",
       "/#contact",
+      "/projects",
+      "/explore-3d?tower=A&floor=12&unit=A-12-03",
     ];
 
     for (const link of sectionLinks) {
-      expect(link.startsWith("/#")).toBe(true);
+      expect(link.startsWith("/")).toBe(true);
     }
+    expect(sectionLinks).toContain("/projects");
+    expect(sectionLinks).toContain(
+      "/explore-3d?tower=A&floor=12&unit=A-12-03",
+    );
   });
 });
