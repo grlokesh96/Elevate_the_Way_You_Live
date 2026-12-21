@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
+import Link from "next/link";
 import { Box, Layers3, Moon, Play, Sun } from "lucide-react";
 import { useMemo, useState } from "react";
 
@@ -12,7 +13,9 @@ import {
   InteriorDialog,
 } from "@/components/home/unit-dialogs";
 import { Button } from "@/components/ui/button";
+import { resolveFloorPlanIdForListing } from "@/data/floor-plans";
 import { useMounted } from "@/hooks/use-reduced-motion";
+import { getFloorPlanLink } from "@/lib/floor-plan-context";
 import type { Listing, ListingDetail, Room, Unit } from "@/types";
 
 const PropertyScene = dynamic(
@@ -124,6 +127,24 @@ export function PropertyExperiences({
             >
               <Layers3 aria-hidden="true" className="h-4 w-4" />
               Open floor plan
+            </Button>
+            <Button
+              asChild
+              variant="outline"
+              className="w-full border-midnight/25 text-midnight hover:border-champagne hover:text-midnight"
+            >
+              <Link
+                href={getFloorPlanLink({
+                  unitId: listing.id,
+                  layoutId: resolveFloorPlanIdForListing(
+                    listing.bedrooms,
+                    listing.category,
+                  ),
+                })}
+              >
+                <Layers3 aria-hidden="true" className="h-4 w-4" />
+                Interactive plan studio
+              </Link>
             </Button>
             {detail.supports3d ? (
               <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-stone">
