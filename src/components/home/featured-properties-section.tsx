@@ -1,4 +1,5 @@
 import { ArrowDownRight } from "lucide-react";
+import Link from "next/link";
 
 import { Reveal } from "@/components/animations/reveal";
 import { Container, SectionHeading } from "@/components/layout/container";
@@ -20,13 +21,13 @@ export function FeaturedPropertiesSection() {
             <SectionHeading
               eyebrow="Featured properties"
               title="Residences of quiet distinction."
-              description="A curated selection from the 12 fictional Elevora listings, with galleries, local wishlists, comparison and procedural 3D previews."
+              description="A curated selection from the 15 fictional Elevora listings, with galleries, local wishlists, comparison and procedural 3D previews."
             />
             <Button asChild variant="dark">
-              <a href="#properties">
-                Search all 12 residences
+              <Link href="/properties">
+                Search all 15 properties
                 <ArrowDownRight aria-hidden="true" className="h-4 w-4" />
-              </a>
+              </Link>
             </Button>
           </div>
         </Reveal>

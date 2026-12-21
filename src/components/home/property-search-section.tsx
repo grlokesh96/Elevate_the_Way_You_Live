@@ -98,7 +98,7 @@ export function PropertySearchSection() {
             <SectionHeading
               eyebrow="Property search"
               title="Find your Elevora address."
-              description="Search all 12 fictional demonstration listings. Every filter updates the collection instantly, without a page reload."
+              description="Search all 15 fictional demonstration listings. Every filter updates the collection instantly, without a page reload."
             />
             <p className="max-w-xs border-l-2 border-champagne pl-5 text-xs leading-6 text-charcoal/60">
               All homes, prices and availability are sample data. Enquiries are
