@@ -1,7 +1,7 @@
 "use client";
 
-import { ThreeEvent } from "@react-three/fiber";
-import { useMemo, useState } from "react";
+import { ThreeEvent, useFrame, type ThreeElements } from "@react-three/fiber";
+import { useMemo, useState, useRef, useLayoutEffect, useEffect } from "react";
 import * as THREE from "three";
 
 import type {
@@ -9,8 +9,39 @@ import type {
   BuildingUnitMarker,
 } from "@/components/3d/building-specs";
 
-const FLOOR_HEIGHT = 0.72;
-const BASE_HEIGHT = 0.55;
+import { BASE_HEIGHT, FLOOR_HEIGHT, facade, showDetails } from "@/lib/facade";
+import { useQuality } from "./adaptive-canvas";
+
+function Batch({
+  positions,
+  size,
+  ...props
+}: Omit<ThreeElements["instancedMesh"], "args"> & {
+  positions: [number, number, number][];
+  size: [number, number, number];
+}) {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  useLayoutEffect(() => {
+    const mesh = ref.current;
+    if (!mesh) return;
+    const matrix = new THREE.Matrix4();
+    positions.forEach((point, i) =>
+      mesh.setMatrixAt(i, matrix.makeTranslation(...point)),
+    );
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.computeBoundingBox();
+    mesh.computeBoundingSphere();
+  }, [positions]);
+  return (
+    <instancedMesh
+      {...props}
+      ref={ref}
+      args={[undefined, undefined, positions.length]}
+    >
+      <boxGeometry args={size} />
+    </instancedMesh>
+  );
+}
 
 interface ElevoraBuildingProps {
   towers: BuildingTowerSpec[];
@@ -59,6 +90,30 @@ function Tower({
   const depth = spec.depth ?? 4.8;
   const [hoveredFloor, setHoveredFloor] = useState<number | null>(null);
 
+  const level = useQuality();
+  const detailed = level === "High" || level === "Ultra";
+  const detail = useRef<THREE.Group>(null);
+  const center = useMemo(
+    () =>
+      new THREE.Vector3(
+        spec.position[0],
+        BASE_HEIGHT + (spec.floors * FLOOR_HEIGHT) / 2,
+        spec.position[1],
+      ),
+    [spec],
+  );
+  useFrame(({ camera }) => {
+    const group = detail.current;
+    if (group)
+      group.visible =
+        selected ||
+        detailed ||
+        showDetails(camera.position.distanceTo(center), group.visible);
+  });
+  const parts = useMemo(
+    () => facade(spec.floors, width, depth),
+    [spec.floors, width, depth],
+  );
   const materials = useMemo(() => {
     const litWindows = night ? 0.9 : 0.06;
     return {
@@ -76,7 +131,7 @@ function Tower({
         color: night ? "#192836" : "#6e8794",
         roughness: 0.08,
         metalness: 0.18,
-        transmission: night ? 0.05 : 0.22,
+        transmission: detailed ? (night ? 0.05 : 0.22) : 0,
         transparent: true,
         opacity: 0.9,
         envMapIntensity: 1.35,
@@ -113,7 +168,13 @@ function Tower({
         depthWrite: false,
       }),
     };
-  }, [night]);
+  }, [night, detailed]);
+  useEffect(
+    () => () => {
+      Object.values(materials).forEach((m) => m.dispose());
+    },
+    [materials],
+  );
 
   const floors = Array.from({ length: spec.floors }, (_, index) => index);
 
@@ -129,17 +190,29 @@ function Tower({
     <group
       position={[spec.position[0], 0, spec.position[1]]}
       rotation={[0, spec.rotation ?? 0, 0]}
-      onClick={(event) => {
-        if (interactive) stopAndCall(event, () => onTowerSelect?.(spec.id));
-      }}
-      onPointerOver={(event) => {
-        if (!interactive) return;
-        event.stopPropagation();
-        document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={() => {
-        document.body.style.cursor = "auto";
-      }}
+      onClick={
+        !interactive
+          ? undefined
+          : (event) => {
+              if (interactive)
+                stopAndCall(event, () => onTowerSelect?.(spec.id));
+            }
+      }
+      onPointerOver={
+        !interactive
+          ? undefined
+          : (event) => {
+              event.stopPropagation();
+              document.body.style.cursor = "pointer";
+            }
+      }
+      onPointerOut={
+        !interactive
+          ? undefined
+          : () => {
+              document.body.style.cursor = "auto";
+            }
+      }
     >
       {/* Podium and entrance canopy */}
       <mesh
@@ -150,111 +223,97 @@ function Tower({
       >
         <boxGeometry args={[width + 1.4, BASE_HEIGHT, depth + 1.2]} />
       </mesh>
-      <mesh position={[0, 0.95, depth / 2 + 0.9]} castShadow material={materials.frame}>
+      <mesh
+        position={[0, 0.95, depth / 2 + 0.9]}
+        castShadow
+        material={materials.frame}
+      >
         <boxGeometry args={[width * 0.72, 0.08, 1.5]} />
       </mesh>
       <mesh position={[0, 0.55, depth / 2 + 0.35]} material={materials.glass}>
         <boxGeometry args={[1.5, 0.95, 0.08]} />
       </mesh>
 
+      <Batch
+        positions={parts.slab}
+        size={[width + 0.28, 0.1, depth + 0.28]}
+        material={materials.slab}
+        castShadow
+        receiveShadow
+        onClick={
+          !interactive
+            ? undefined
+            : (event) => {
+                const floor = event.instanceId;
+                if (floor === undefined) return;
+                event.stopPropagation();
+                onTowerSelect?.(spec.id);
+                onFloorSelect?.(spec.id, floor);
+              }
+        }
+        onPointerOver={
+          !interactive
+            ? undefined
+            : (event) => {
+                event.stopPropagation();
+                setHoveredFloor(event.instanceId ?? null);
+              }
+        }
+        onPointerOut={!interactive ? undefined : () => setHoveredFloor(null)}
+      />
+      <Batch
+        positions={parts.glass}
+        size={[width - 0.24, FLOOR_HEIGHT - 0.12, depth - 0.24]}
+        material={materials.glass}
+      />
+      <Batch
+        positions={parts.lit}
+        size={[1.12, FLOOR_HEIGHT - 0.22, 0.035]}
+        material={materials.lit}
+      />
+      <Batch
+        positions={parts.darkWindow}
+        size={[1.12, FLOOR_HEIGHT - 0.22, 0.035]}
+        material={materials.darkWindow}
+      />
+      <Batch
+        positions={parts.balcony}
+        size={[1.55, 0.09, 0.95]}
+        material={materials.slab}
+        castShadow
+      />
+      <Batch
+        positions={parts.railing}
+        size={[1.48, 0.58, 0.035]}
+        material={materials.railing}
+      />
+      <group ref={detail}>
+        <Batch
+          positions={parts.frame}
+          size={[0.055, FLOOR_HEIGHT, 0.08]}
+          material={materials.frame}
+        />
+        <Batch
+          positions={parts.planter}
+          size={[0.85, 0.3, 0.26]}
+          material={materials.planter}
+        />
+      </group>
       {floors.map((floor) => {
         const y = BASE_HEIGHT + floor * FLOOR_HEIGHT;
         const isFloorSelected = selected && selectedFloorLevel === floor;
         const isFloorHovered = selected && hoveredFloor === floor;
-        const balconySide = floor % 2 === 0 ? 1 : -1;
-
+        if (!isFloorSelected && !isFloorHovered) return null;
         return (
           <group key={floor}>
-            <mesh
-              position={[0, y + FLOOR_HEIGHT, 0]}
-              castShadow
-              receiveShadow
-              material={materials.slab}
-              onClick={(event) => {
-                if (!interactive) return;
-                stopAndCall(event, () => {
-                  onTowerSelect?.(spec.id);
-                  onFloorSelect?.(spec.id, floor);
-                });
-              }}
-              onPointerOver={(event) => {
-                if (!interactive) return;
-                event.stopPropagation();
-                setHoveredFloor(floor);
-                document.body.style.cursor = "pointer";
-              }}
-              onPointerOut={() => setHoveredFloor(null)}
-            >
-              <boxGeometry args={[width + 0.28, 0.1, depth + 0.28]} />
-            </mesh>
-
-            <mesh
-              position={[0, y + FLOOR_HEIGHT / 2, 0]}
-              material={materials.glass}
-            >
-              <boxGeometry args={[width - 0.24, FLOOR_HEIGHT - 0.12, depth - 0.24]} />
-            </mesh>
-
-            {/* Window bays: alternating warm and dark glazing */}
-            {[-2.25, -0.75, 0.75, 2.25].map((bay, bayIndex) => {
-              const lit = (floor + bayIndex) % 3 !== 0;
-              return (
-                <mesh
-                  key={bay}
-                  position={[
-                    bay * (width / 7.2),
-                    y + FLOOR_HEIGHT / 2,
-                    depth / 2 - 0.1,
-                  ]}
-                  material={lit ? materials.lit : materials.darkWindow}
-                >
-                  <boxGeometry args={[1.12, FLOOR_HEIGHT - 0.22, 0.035]} />
-                </mesh>
-              );
-            })}
-
-            {/* Vertical bronze fins */}
-            {[-3, -1.5, 0, 1.5, 3].map((fin) => (
-              <mesh
-                key={fin}
-                position={[fin * (width / 6.6), y + FLOOR_HEIGHT / 2, depth / 2 + 0.02]}
-                material={materials.frame}
-              >
-                <boxGeometry args={[0.055, FLOOR_HEIGHT, 0.08]} />
-              </mesh>
-            ))}
-
-            {/* Deep balconies with glass rails and planting */}
-            {[balconySide * 1.9, balconySide * -1.9].map((x, index) => (
-              <group key={`${floor}-${index}`}>
-                <mesh
-                  position={[x, y + 0.08, depth / 2 + 0.5]}
-                  castShadow
-                  material={materials.slab}
-                >
-                  <boxGeometry args={[1.55, 0.09, 0.95]} />
-                </mesh>
-                <mesh
-                  position={[x, y + 0.42, depth / 2 + 0.94]}
-                  material={materials.railing}
-                >
-                  <boxGeometry args={[1.48, 0.58, 0.035]} />
-                </mesh>
-                <mesh
-                  position={[x, y + 0.26, depth / 2 + 0.5]}
-                  material={materials.planter}
-                >
-                  <boxGeometry args={[0.85, 0.3, 0.26]} />
-                </mesh>
-              </group>
-            ))}
-
             {isFloorSelected || isFloorHovered ? (
               <mesh
                 position={[0, y + FLOOR_HEIGHT / 2, 0]}
                 material={materials.highlight}
               >
-                <boxGeometry args={[width + 0.42, FLOOR_HEIGHT, depth + 0.42]} />
+                <boxGeometry
+                  args={[width + 0.42, FLOOR_HEIGHT, depth + 0.42]}
+                />
               </mesh>
             ) : null}
 
@@ -267,7 +326,6 @@ function Tower({
                     <mesh
                       key={unit.id}
                       position={[x, y + 0.48, depth / 2 + 0.72]}
-                      material={materials.highlight}
                       onClick={(event) =>
                         stopAndCall(event, () => onUnitSelect?.(unit.id))
                       }

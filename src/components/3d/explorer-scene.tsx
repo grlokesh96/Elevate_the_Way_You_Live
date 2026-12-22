@@ -1,6 +1,7 @@
 "use client";
+import { AdaptiveCanvas } from "./adaptive-canvas";
 
-import { Canvas, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { useEffect, useMemo } from "react";
 import * as THREE from "three";
@@ -9,10 +10,7 @@ import {
   DevelopmentTowers,
   MasterplanEnvironment,
 } from "@/components/3d/development-masterplan";
-import type {
-  CameraView,
-  ExplorerSelection,
-} from "@/lib/explorer-selection";
+import type { CameraView, ExplorerSelection } from "@/lib/explorer-selection";
 import { getCameraPose } from "@/lib/camera-presets";
 import type { TowerCode } from "@/types";
 function CameraController({
@@ -28,8 +26,7 @@ function CameraController({
 }) {
   const camera = useThree((state) => state.camera);
   const controls = useThree((state) => state.controls) as unknown as
-    | { target: THREE.Vector3; update: () => void }
-    | undefined;
+    { target: THREE.Vector3; update: () => void } | undefined;
 
   useEffect(() => {
     if (!controls) return;
@@ -92,11 +89,10 @@ export function ExplorerScene({
   );
 
   return (
-    <Canvas
-      shadows
-      dpr={[1, 1.6]}
+    <AdaptiveCanvas
+      animated={autoRotate}
+      onPreview={onReady}
       camera={camera}
-      gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       onCreated={() => onReady()}
       aria-label="Interactive 3D masterplan of the fictional Elevora Sky Gardens development"
       role="img"
@@ -115,7 +111,7 @@ export function ExplorerScene({
         tower={selection.tower}
         autoRotate={autoRotate}
       />
-    </Canvas>
+    </AdaptiveCanvas>
   );
 }
 

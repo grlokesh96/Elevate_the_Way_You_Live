@@ -39,15 +39,16 @@ export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
 
   useEffect(() => {
     const canvas = gl.domElement;
+    const viewport = new THREE.Vector2();
 
     const setCanvasCursor = (cursor: string) => {
       canvas.style.cursor = cursor;
     };
 
     const handlePointerMove = (event: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.current.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
-      pointer.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+      pointer.current.x =
+        (event.offsetX / Math.max(1, gl.getSize(viewport).x)) * 2 - 1;
+      pointer.current.y = -(event.offsetY / Math.max(1, viewport.y)) * 2 + 1;
 
       if (!drag.current.active) return;
       invalidate();

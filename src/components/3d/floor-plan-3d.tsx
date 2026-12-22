@@ -1,6 +1,7 @@
 "use client";
+import { AdaptiveCanvas } from "./adaptive-canvas";
 
-import { Canvas, ThreeEvent, useThree } from "@react-three/fiber";
+import { ThreeEvent, useThree } from "@react-three/fiber";
 import { Html, OrbitControls } from "@react-three/drei";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -118,11 +119,16 @@ function RoomGeometry({
   );
 }
 
-function CameraRig({ plan, level }: { plan: DimensionedFloorPlan; level: 0 | 1 }) {
+function CameraRig({
+  plan,
+  level,
+}: {
+  plan: DimensionedFloorPlan;
+  level: 0 | 1;
+}) {
   const { camera } = useThree();
   const controls = useThree((state) => state.controls) as unknown as
-    | { target: THREE.Vector3; update: () => void }
-    | undefined;
+    { target: THREE.Vector3; update: () => void } | undefined;
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -176,11 +182,8 @@ export function FloorPlan3D({
         </p>
       </div>
       <div className="h-[560px] w-full sm:h-[640px]">
-        <Canvas
-          shadows
-          dpr={[1, 1.6]}
+        <AdaptiveCanvas
           camera={{ position: [36, 42, 44], fov: 42, near: 0.1, far: 220 }}
-          gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
           aria-label={`${plan.name} interactive 3D layout with ${rooms.length} rooms`}
           role="img"
         >
@@ -207,7 +210,7 @@ export function FloorPlan3D({
             maxDistance={110}
             maxPolarAngle={Math.PI / 2.05}
           />
-        </Canvas>
+        </AdaptiveCanvas>
       </div>
     </div>
   );

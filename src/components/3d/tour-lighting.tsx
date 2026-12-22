@@ -1,4 +1,6 @@
 "use client";
+import { useQuality } from "./adaptive-canvas";
+import { presets } from "@/lib/render-quality";
 
 import { Environment, Lightformer } from "@react-three/drei";
 
@@ -42,6 +44,8 @@ const LIGHTING_PRESETS = {
 export function TourLighting({ mode }: { mode: LightingModeId }) {
   const preset = LIGHTING_PRESETS[mode];
 
+  const level = useQuality();
+  const quality = presets[level];
   return (
     <>
       <color attach="background" args={[preset.background]} />
@@ -55,12 +59,13 @@ export function TourLighting({ mode }: { mode: LightingModeId }) {
         ]}
       />
       <directionalLight
-        castShadow
+        key={quality.shadow}
+        castShadow={!!quality.shadow}
         position={preset.direction}
         intensity={preset.directional}
         color={preset.directionalColor}
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={quality.shadow || 256}
+        shadow-mapSize-height={quality.shadow || 256}
         shadow-camera-near={0.5}
         shadow-camera-far={70}
         shadow-camera-left={-24}
@@ -85,7 +90,7 @@ export function TourLighting({ mode }: { mode: LightingModeId }) {
           />
         </>
       ) : null}
-      <Environment resolution={64} frames={1}>
+      <Environment key={mode} resolution={64} frames={1}>
         <Lightformer
           form="rect"
           intensity={preset.environment}
