@@ -11,15 +11,17 @@ import {
 } from "@/components/3d/scene-environment";
 
 interface HeroSceneProps {
+  active: boolean;
   night: boolean;
   paused: boolean;
   resetSignal: number;
   onReady: () => void;
 }
 
-export function HeroScene({ night, paused, resetSignal, onReady }: HeroSceneProps) {
+export function HeroScene({ active, night, paused, resetSignal, onReady }: HeroSceneProps) {
   return (
     <Canvas
+      frameloop={!active ? "never" : paused ? "demand" : "always"}
       shadows
       dpr={[1, 1.75]}
       camera={{ position: [19, 10.5, 20], fov: 38, near: 0.1, far: 220 }}

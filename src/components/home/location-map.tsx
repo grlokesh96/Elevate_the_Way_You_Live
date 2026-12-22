@@ -5,18 +5,7 @@ import { useEffect, useRef } from "react";
 
 import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { LocationAdvantage } from "@/data/home-content";
-
-const CATEGORY_COLORS: Record<LocationAdvantage["category"], string> = {
-  school: "#c8a96b",
-  hospital: "#b96b62",
-  metro: "#7e9eb2",
-  "it-park": "#8ea47a",
-  mall: "#b393bd",
-  restaurant: "#d29a68",
-  airport: "#8a8f98",
-  highway: "#d2c46d",
-};
+import { CATEGORY_COLORS, type LocationAdvantage } from "@/data/home-content";
 
 interface LocationMapProps {
   places: LocationAdvantage[];
@@ -46,6 +35,7 @@ export function LocationMap({
         container: containerRef.current,
         center: [78.36, 17.44],
         zoom: 10.4,
+        cooperativeGestures: true,
         attributionControl: false,
         style: {
           version: 8,
@@ -155,5 +145,3 @@ export function LocationMap({
 }
 
 export default LocationMap;
-
-export { CATEGORY_COLORS };

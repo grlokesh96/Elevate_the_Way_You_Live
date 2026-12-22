@@ -21,7 +21,23 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
+  scroll-padding-top: 5rem;
+}
+
+/* The menu owns this rule only while mounted. Leave dialog inline locks alone. */
+html:has(#mobile-navigation),
+body:has(#mobile-navigation) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Section anchors already receive the global header offset. */
+main section[id].scroll-mt-20 {
+  scroll-margin-top: 0;
+}
+
+main section[id].scroll-mt-36 {
+  scroll-margin-top: 4rem;
 }
 
 body {
@@ -166,7 +182,12 @@ body {
 }
 
 .animate-elevora-rise-delayed {
-  animation: elevora-rise 1s 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: elevora-title 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes elevora-title {
+  from { transform: translateY(16px); }
+  to { transform: translateY(0); }
 }
 
 .animate-elevora-rise-late {
@@ -193,5 +214,29 @@ g[role="button"]:focus > rect:first-of-type {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+/* OrbitControls sets touch-action inline. Reserve vertical swipes for the page. */
+#project-3d canvas,
+[aria-label="Elevora cinematic introduction"] canvas {
+  touch-action: pan-y pinch-zoom !important;
+}
+
+/* Long action labels must not enlarge their grid tracks on compact screens. */
+:is(#project-3d, #developments, #contact, [aria-label="Elevora cinematic introduction"]) :is(a, button).whitespace-nowrap {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 24rem) {
+  :is(#project-3d, #contact) {
+    overflow-wrap: anywhere;
+  }
+
+  :is(#project-3d, #developments, #contact, [aria-label="Elevora cinematic introduction"]) :is(a, button).whitespace-nowrap {
+    padding-inline: 0.75rem;
   }
 }

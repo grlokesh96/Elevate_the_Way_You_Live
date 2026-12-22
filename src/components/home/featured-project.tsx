@@ -22,14 +22,14 @@ import { useMemo, useRef, useState } from "react";
 
 import { Reveal } from "@/components/animations/reveal";
 import { Container, SectionHeading } from "@/components/layout/container";
-import { detectWebGL } from "@/components/3d/webgl";
+import { useVisibleWebGL } from "@/hooks/use-visible-webgl";
 import type { ProjectSceneHandle } from "@/components/3d/project-scene";
 import {
   FloorPlanDialog,
   InteriorDialog,
 } from "@/components/home/unit-dialogs";
 import { Button } from "@/components/ui/button";
-import { useMounted, usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import {
   getFloorsForTower,
   getProjectById,
@@ -68,13 +68,9 @@ export function FeaturedProject() {
   const [floorPlanOpen, setFloorPlanOpen] = useState(false);
   const sceneRef = useRef<ProjectSceneHandle>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const mounted = useMounted();
-  const paused = userPaused ?? reducedMotion;
-  const webgl = useMemo(
-    () => (mounted ? detectWebGL() : null),
-    [mounted],
-  );
+  const { ref, active, webgl } = useVisibleWebGL();
 
+  const paused = userPaused ?? reducedMotion;
   const activeFloorId = floors.some((floor) => floor.id === floorId)
     ? floorId
     : (floors[0]?.id ?? "");
@@ -165,7 +161,7 @@ export function FeaturedProject() {
         </div>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-12">
-          <div className="relative min-h-[520px] overflow-hidden border border-white/12 bg-[#111] lg:col-span-7 lg:min-h-[650px]">
+          <div ref={ref} className="relative min-h-[520px] overflow-hidden border border-white/12 bg-[#111] lg:col-span-7 lg:min-h-[650px]">
             <Image
               src={project.image.src}
               alt={project.image.alt}
@@ -178,12 +174,16 @@ export function FeaturedProject() {
             />
             {webgl === true ? (
               <div
+                onWheelCapture={(event) => {
+                  if (!event.shiftKey) event.stopPropagation();
+                }}
                 className={cn(
                   "absolute inset-0 transition-opacity duration-700",
                   sceneReady ? "opacity-100" : "opacity-0",
                 )}
               >
                 <ProjectScene
+                  active={active}
                   ref={sceneRef}
                   night={night}
                   paused={paused}
@@ -291,7 +291,7 @@ export function FeaturedProject() {
                 {night ? "Day" : "Night"}
               </button>
               <p className="ml-auto hidden font-sans text-[9px] uppercase tracking-[0.22em] text-ivory/50 xl:block">
-                Drag to rotate · Scroll to zoom
+                Drag to rotate · Shift + scroll to zoom
               </p>
             </div>
           </div>
@@ -304,7 +304,7 @@ export function FeaturedProject() {
                   {selectedTower?.name}
                 </span>
               </div>
-              <div className="mt-5 flex gap-2" role="group" aria-label="Floors">
+              <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="Floors">
                 {floors.map((floor) => (
                   <button
                     key={floor.id}
@@ -312,7 +312,7 @@ export function FeaturedProject() {
                     onClick={() => selectFloor(floor.id)}
                     aria-pressed={activeFloorId === floor.id}
                     className={cn(
-                      "relative h-12 flex-1 border font-sans text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors",
+                      "relative h-12 min-w-11 flex-1 border font-sans text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors",
                       activeFloorId === floor.id
                         ? "border-champagne text-midnight"
                         : "border-white/20 text-ivory/70 hover:border-champagne hover:text-champagne",
