@@ -20,12 +20,13 @@ interface CameraRigProps {
 const BASE_TARGET = new THREE.Vector3(0, 5.2, 0);
 
 export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
-  const { camera, gl } = useThree();
+  const { gl, invalidate } = useThree();
   const pointer = useRef({ x: 0, y: 0 });
   const drag = useRef({ active: false, x: 0, yaw: 0, pitch: 0, moved: false });
   const scrollProgress = useRef(0);
   const yawOffset = useRef(0);
   const pitchOffset = useRef(0);
+  const target = useRef(new THREE.Vector3());
   const autoYaw = useRef(0);
 
   useEffect(() => {
@@ -33,7 +34,8 @@ export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
     yawOffset.current = 0;
     pitchOffset.current = 0;
     scrollProgress.current = Math.min(window.scrollY / window.innerHeight, 1);
-  }, [resetSignal]);
+    invalidate();
+  }, [resetSignal, invalidate]);
 
   useEffect(() => {
     const canvas = gl.domElement;
@@ -48,6 +50,7 @@ export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
       pointer.current.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
 
       if (!drag.current.active) return;
+      invalidate();
       const deltaX = event.clientX - drag.current.x;
       drag.current.x = event.clientX;
       if (Math.abs(deltaX) > 0) drag.current.moved = true;
@@ -83,11 +86,13 @@ export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
     };
 
     const handleScroll = () => {
+      const previous = scrollProgress.current;
       scrollProgress.current = THREE.MathUtils.clamp(
         window.scrollY / (window.innerHeight * 1.1),
         0,
         1,
       );
+      if (previous !== scrollProgress.current) invalidate();
     };
 
     setCanvasCursor("grab");
@@ -107,7 +112,7 @@ export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
       canvas.removeEventListener("pointerleave", handlePointerLeave);
       window.removeEventListener("scroll", handleScroll);
     };
-  }, [gl]);
+  }, [gl, invalidate]);
 
   useFrame((state, delta) => {
     const step = Math.min(delta, 0.08);
@@ -125,13 +130,19 @@ export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
       (paused ? 0 : pointer.current.x * 0.045);
     const targetY = THREE.MathUtils.lerp(5.2, 7.2, progress);
 
-    const desired = new THREE.Vector3(
+    const desired = target.current.set(
       Math.sin(yaw) * radius,
       height + pitchOffset.current * 8 + (paused ? 0 : pointer.current.y * 0.3),
       Math.cos(yaw) * radius,
     );
 
     const currentCamera = state.camera;
+    // One requested frame must finish a reset or drag when motion is paused.
+    if (paused) {
+      currentCamera.position.copy(desired);
+      currentCamera.lookAt(BASE_TARGET.x, targetY, BASE_TARGET.z);
+      return;
+    }
     currentCamera.position.x = THREE.MathUtils.damp(
       currentCamera.position.x,
       desired.x,
@@ -155,10 +166,7 @@ export function HeroCameraRig({ paused, resetSignal }: CameraRigProps) {
       THREE.MathUtils.damp(BASE_TARGET.y, targetY, 2.6, step),
       BASE_TARGET.z,
     );
-    currentCamera.updateProjectionMatrix();
   });
 
-  // R3F keeps the camera in context; the frame loop reads it via state.camera.
-  void camera;
   return null;
 }

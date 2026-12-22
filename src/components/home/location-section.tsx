@@ -6,14 +6,14 @@ import { useMemo, useState } from "react";
 
 import { Reveal } from "@/components/animations/reveal";
 import { Container, SectionHeading } from "@/components/layout/container";
-import { detectWebGL } from "@/components/3d/webgl";
+import { useVisibleWebGL } from "@/hooks/use-visible-webgl";
 import {
+  CATEGORY_COLORS,
   LOCATION_ADVANTAGES,
   LOCATION_CATEGORY_LABELS,
   type LocationAdvantage,
 } from "@/data/home-content";
-import { CATEGORY_COLORS } from "@/components/home/location-map";
-import { useMounted, usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 const LocationMap = dynamic(() => import("@/components/home/location-map"), {
@@ -167,11 +167,7 @@ export function LocationSection() {
     [category],
   );
 
-  const mounted = useMounted();
-  const webglAvailable = useMemo(
-    () => (mounted ? detectWebGL() : false),
-    [mounted],
-  );
+  const { ref, webgl: webglAvailable } = useVisibleWebGL();
   const useLiveMap =
     webglAvailable && !mapFailed && !forceSchematic && !reducedMotion;
 
@@ -233,7 +229,7 @@ export function LocationSection() {
 
         <Reveal className="mt-6" delay={0.12}>
           <div className="grid border border-white/12 lg:grid-cols-12">
-            <div className="relative min-h-[480px] lg:col-span-8">
+            <div ref={ref} className="relative min-h-[480px] lg:col-span-8">
               {showSchematic ? (
                 <SchematicMap
                   places={places}

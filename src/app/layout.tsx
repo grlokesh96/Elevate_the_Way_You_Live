@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-import { SmoothScroll } from "@/components/animations/smooth-scroll";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader } from "@/components/layout/site-header";
@@ -76,9 +75,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en-IN">
+    <html lang="en-IN" data-scroll-behavior="smooth">
       <body className="min-h-screen bg-ivory font-sans text-midnight antialiased">
-        <SmoothScroll />
         <ServiceWorkerRegistration />
         <AdminContentSynchronizer />
         <a

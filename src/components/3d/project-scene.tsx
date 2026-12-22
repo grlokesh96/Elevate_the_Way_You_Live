@@ -21,6 +21,7 @@ export interface ProjectSceneHandle {
 }
 
 interface ProjectSceneProps {
+  active: boolean;
   night: boolean;
   paused: boolean;
   selectedTowerId: string | null;
@@ -36,6 +37,7 @@ interface ProjectSceneProps {
 const ProjectScene = forwardRef<ProjectSceneHandle, ProjectSceneProps>(
   function ProjectScene(
     {
+      active,
       night,
       paused,
       selectedTowerId,
@@ -78,6 +80,7 @@ const ProjectScene = forwardRef<ProjectSceneHandle, ProjectSceneProps>(
 
     return (
       <Canvas
+        frameloop={!active ? "never" : paused ? "demand" : "always"}
         shadows
         dpr={[1, 1.6]}
         camera={{ position: [20, 14, 24], fov: 40, near: 0.1, far: 220 }}

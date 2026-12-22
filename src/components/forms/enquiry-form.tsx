@@ -325,7 +325,7 @@ export function EnquiryForm({
           ) : null}
         </div>
 
-        <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:items-center">
+        <div className="mt-7 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center">
           <Button type="submit" size="lg" disabled={isSubmitting}>
             {mode === "visit" ? (
               <CalendarDays aria-hidden="true" className="h-4 w-4" />
@@ -453,7 +453,7 @@ export function NewsletterForm() {
       {errors.consent ? (
         <p className="mt-2 text-xs text-[#9b4d45]">{errors.consent.message}</p>
       ) : null}
-      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
         <Button type="submit" variant="dark">
           <Mail aria-hidden="true" className="h-4 w-4" />
           Save local subscription
