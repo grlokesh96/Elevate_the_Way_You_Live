@@ -3,10 +3,10 @@
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import { Moon, Pause, Play, RotateCcw, Sun } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-import { detectWebGL } from "@/components/3d/webgl";
-import { useMounted, usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
+import { useVisibleWebGL } from "@/hooks/use-visible-webgl";
+import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
 const HeroScene = dynamic(
@@ -16,11 +16,7 @@ const HeroScene = dynamic(
 
 export function Hero3D() {
   const reducedMotion = usePrefersReducedMotion();
-  const mounted = useMounted();
-  const webgl = useMemo(
-    () => (mounted ? detectWebGL() : null),
-    [mounted],
-  );
+  const { ref, active, webgl } = useVisibleWebGL();
   const [ready, setReady] = useState(false);
   const [night, setNight] = useState(false);
   const [userPaused, setUserPaused] = useState<boolean | null>(null);
@@ -30,7 +26,7 @@ export function Hero3D() {
   const showScene = webgl === true;
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-midnight">
+    <div ref={ref} className="absolute inset-0 overflow-hidden bg-midnight">
       <Image
         src="/images/hero-elevora.jpg"
         alt="Cinematic fictional luxury residential tower in Hyderabad at blue hour"
@@ -58,6 +54,7 @@ export function Hero3D() {
           )}
         >
           <HeroScene
+            active={active}
             night={night}
             paused={paused}
             resetSignal={resetSignal}

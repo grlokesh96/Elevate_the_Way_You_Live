@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -43,9 +43,10 @@ describe("SiteHeader", () => {
       "href",
       "/explore-3d",
     );
-    expect(
-      screen.getByRole("link", { name: "Virtual Tour" }),
-    ).toHaveAttribute("href", "/virtual-tour");
+    expect(screen.getByRole("link", { name: "Virtual Tour" })).toHaveAttribute(
+      "href",
+      "/virtual-tour",
+    );
     expect(screen.getByRole("link", { name: "Floor Plans" })).toHaveAttribute(
       "href",
       "/floor-plans",
@@ -123,5 +124,63 @@ describe("SiteHeader", () => {
 
     await user.tab({ shift: true });
     expect(lastLink).toHaveFocus();
+  });
+});
+describe("navigation lifecycle", () => {
+  it("hides after downward travel and reveals on the first upward frame", async () => {
+    const { unmount } = render(<SiteHeader />);
+    const header = screen.getByRole("banner");
+    const scroll = async (y: number) => {
+      vi.stubGlobal("scrollY", y);
+      window.dispatchEvent(new Event("scroll"));
+      await new Promise(requestAnimationFrame);
+    };
+    try {
+      await scroll(200);
+      expect(header).toHaveAttribute("data-hidden");
+      expect(header).toHaveAttribute("data-scrolled");
+      await scroll(199);
+      expect(header).not.toHaveAttribute("data-hidden");
+      await scroll(0);
+      expect(header).not.toHaveAttribute("data-scrolled");
+      window.dispatchEvent(new Event("scroll"));
+      const cancel = vi.spyOn(window, "cancelAnimationFrame");
+      unmount();
+      expect(cancel).toHaveBeenCalled();
+      cancel.mockRestore();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("releases menu ownership on resize and history navigation without modifying other locks", async () => {
+    const user = userEvent.setup();
+    const desktop = new EventTarget();
+    vi.stubGlobal("matchMedia", () => desktop);
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "clip";
+    try {
+      const { unmount } = render(<SiteHeader />);
+      const toggle = screen.getByRole("button", {
+        name: "Open navigation menu",
+      });
+      for (const [target, name] of [
+        [desktop, "change"],
+        [window, "popstate"],
+        [window, "hashchange"],
+      ] as const) {
+        await user.click(toggle);
+        expect(screen.getByRole("dialog")).toBeVisible();
+        act(() => {
+          target.dispatchEvent(new Event(name));
+        });
+        expect(screen.queryByRole("dialog")).toBeNull();
+        expect(document.body.style.overflow).toBe("clip");
+      }
+      unmount();
+    } finally {
+      document.body.style.overflow = previous;
+      vi.unstubAllGlobals();
+    }
   });
 });

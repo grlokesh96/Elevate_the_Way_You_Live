@@ -315,3 +315,14 @@ export const FAQ_ITEMS: FaqItem[] = [
       "No. Nearby places and travel times are sample data for demonstration. The map uses free OpenStreetMap tiles when available; if the service or WebGL cannot load, an interactive schematic map and the full list remain available.",
   },
 ];
+
+export const CATEGORY_COLORS: Record<LocationAdvantage["category"], string> = {
+  school: "#c8a96b",
+  hospital: "#b96b62",
+  metro: "#7e9eb2",
+  "it-park": "#8ea47a",
+  mall: "#b393bd",
+  restaurant: "#d29a68",
+  airport: "#8a8f98",
+  highway: "#d2c46d",
+};
