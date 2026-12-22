@@ -1,6 +1,6 @@
 "use client";
+import { AdaptiveCanvas } from "./adaptive-canvas";
 
-import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 import { forwardRef, useImperativeHandle, useRef } from "react";
 
@@ -79,12 +79,11 @@ const ProjectScene = forwardRef<ProjectSceneHandle, ProjectSceneProps>(
     }));
 
     return (
-      <Canvas
-        frameloop={!active ? "never" : paused ? "demand" : "always"}
-        shadows
-        dpr={[1, 1.6]}
+      <AdaptiveCanvas
+        active={active}
+        animated={!paused}
+        onPreview={onReady}
         camera={{ position: [20, 14, 24], fov: 40, near: 0.1, far: 220 }}
-        gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
         onCreated={() => onReady?.()}
         aria-label="Interactive 3D model of the fictional Aurum Sky Residences"
         role="img"
@@ -116,7 +115,7 @@ const ProjectScene = forwardRef<ProjectSceneHandle, ProjectSceneProps>(
           autoRotate={!paused}
           autoRotateSpeed={0.42}
         />
-      </Canvas>
+      </AdaptiveCanvas>
     );
   },
 );

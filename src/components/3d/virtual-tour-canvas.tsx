@@ -1,6 +1,6 @@
 "use client";
+import { AdaptiveCanvas } from "./adaptive-canvas";
 
-import { Canvas } from "@react-three/fiber";
 import * as THREE from "three";
 
 import { TourLighting } from "@/components/3d/tour-lighting";
@@ -14,9 +14,9 @@ export function VirtualTourCanvas(props: VirtualTourSceneProps) {
   const room = props.room;
 
   return (
-    <Canvas
-      shadows
-      dpr={[1, 1.4]}
+    <AdaptiveCanvas
+      animated={!!props.autoRotate}
+      onPreview={props.onReady}
       camera={{
         position: [
           room.rect.x + room.rect.width / 2,
@@ -27,7 +27,6 @@ export function VirtualTourCanvas(props: VirtualTourSceneProps) {
         near: 0.05,
         far: 160,
       }}
-      gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       onCreated={({ camera }) => {
         camera.rotation.order = "YXZ";
         camera.lookAt(
@@ -50,7 +49,7 @@ export function VirtualTourCanvas(props: VirtualTourSceneProps) {
         interactive={props.interactive ?? true}
         autoRotate={props.autoRotate ?? false}
       />
-    </Canvas>
+    </AdaptiveCanvas>
   );
 }
 

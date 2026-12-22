@@ -4,23 +4,29 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { Box, Layers3, Moon, Play, Sun } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-import { PROPERTY_PREVIEW_TOWERS, VILLA_PREVIEW_TOWERS } from "@/components/3d/building-specs";
-import { detectWebGL } from "@/components/3d/webgl";
+import {
+  PROPERTY_PREVIEW_TOWERS,
+  VILLA_PREVIEW_TOWERS,
+} from "@/components/3d/building-specs";
+import { useVisibleWebGL } from "@/hooks/use-visible-webgl";
 import {
   FloorPlanDialog,
   InteriorDialog,
 } from "@/components/home/unit-dialogs";
 import { Button } from "@/components/ui/button";
 import { resolveFloorPlanIdForListing } from "@/data/floor-plans";
-import { useMounted } from "@/hooks/use-reduced-motion";
+
 import { getFloorPlanLink } from "@/lib/floor-plan-context";
 import { getVirtualTourLink } from "@/lib/virtual-tour-links";
 import type { Listing, ListingDetail, Room, Unit } from "@/types";
 
 const PropertyScene = dynamic(
-  () => import("@/components/3d/property-scene").then((module) => module.PropertyScene),
+  () =>
+    import("@/components/3d/property-scene").then(
+      (module) => module.PropertyScene,
+    ),
   { ssr: false },
 );
 
@@ -35,8 +41,7 @@ export function PropertyExperiences({
   unit: Unit;
   rooms: Room[];
 }) {
-  const mounted = useMounted();
-  const webgl = useMemo(() => (mounted ? detectWebGL() : null), [mounted]);
+  const { ref, webgl } = useVisibleWebGL();
   const [night, setNight] = useState(false);
   const [interiorOpen, setInteriorOpen] = useState(false);
   const [floorPlanOpen, setFloorPlanOpen] = useState(false);
@@ -48,9 +53,13 @@ export function PropertyExperiences({
   return (
     <div className="border border-midnight/15 bg-white">
       <div className="grid lg:grid-cols-12">
-        <div className="relative min-h-[420px] bg-midnight lg:col-span-7">
+        <div
+          ref={ref}
+          className="relative min-h-[420px] bg-midnight lg:col-span-7"
+        >
           {detail.supports3d && webgl === true ? (
             <PropertyScene
+              poster={listing.image.src}
               towers={isVilla ? VILLA_PREVIEW_TOWERS : PROPERTY_PREVIEW_TOWERS}
               night={night}
             />
@@ -167,7 +176,10 @@ export function PropertyExperiences({
             </Button>
             {detail.supports3d ? (
               <p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] text-stone">
-                <Box aria-hidden="true" className="h-3.5 w-3.5 text-champagne" />
+                <Box
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 text-champagne"
+                />
                 Procedural 3D · No external model download
               </p>
             ) : null}

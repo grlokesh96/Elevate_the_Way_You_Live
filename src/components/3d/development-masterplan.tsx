@@ -65,6 +65,7 @@ function InstancedBoxes({
 
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingBox();
     mesh.computeBoundingSphere();
   }, [dummy, instances]);
 
@@ -76,21 +77,33 @@ function InstancedBoxes({
       args={[undefined, undefined, instances.length]}
       castShadow={castShadow}
       receiveShadow={receiveShadow}
-      onClick={(event: ThreeEvent<MouseEvent>) => {
-        if (event.instanceId === undefined) return;
-        event.stopPropagation();
-        onClick?.(event.instanceId);
-      }}
-      onPointerOver={(event: ThreeEvent<PointerEvent>) => {
-        if (event.instanceId === undefined) return;
-        event.stopPropagation();
-        onHover?.(event.instanceId);
-        document.body.style.cursor = "pointer";
-      }}
-      onPointerOut={() => {
-        onHover?.(null);
-        document.body.style.cursor = "auto";
-      }}
+      onClick={
+        !onClick
+          ? undefined
+          : (event: ThreeEvent<MouseEvent>) => {
+              if (event.instanceId === undefined) return;
+              event.stopPropagation();
+              onClick?.(event.instanceId);
+            }
+      }
+      onPointerOver={
+        !onClick && !onHover
+          ? undefined
+          : (event: ThreeEvent<PointerEvent>) => {
+              if (event.instanceId === undefined) return;
+              event.stopPropagation();
+              onHover?.(event.instanceId);
+              document.body.style.cursor = "pointer";
+            }
+      }
+      onPointerOut={
+        !onClick && !onHover
+          ? undefined
+          : () => {
+              onHover?.(null);
+              document.body.style.cursor = "auto";
+            }
+      }
     >
       <boxGeometry args={[1, 1, 1]} />
       <meshStandardMaterial
@@ -169,32 +182,27 @@ function DevelopmentTower({
           : "#b9b0a1",
   }));
 
-  const unitsForFloor = (floor: number) =>
-    inventoryUnits.filter(
-      (unit) => unit.towerCode === towerCode && unit.floorNumber === floor,
-    );
-
-  const unitInstances: InstanceSpec[] = floors.flatMap((floor) =>
-    unitsForFloor(floor).map((unit) => ({
-      id: unit.id,
-      position: getUnitLocalPosition(unit),
-      scale: [1.18, 0.46, 0.1],
-      color: AVAILABILITY_COLORS[unit.status],
-    })),
+  const visibleUnits = floors.flatMap((floor) =>
+    towerUnits.filter((unit) => unit.floorNumber === floor),
   );
 
-  const balconyInstances: InstanceSpec[] = floors.flatMap((floor) =>
-    unitsForFloor(floor).map((unit) => ({
-      id: `balcony-${unit.id}`,
-      position: [
-        getUnitLocalPosition(unit)[0],
-        getUnitLocalPosition(unit)[1] - 0.22,
-        TOWER_DEPTH / 2 + 0.52,
-      ],
-      scale: [1.48, 0.07, 0.84],
-      color: night ? "#514b40" : "#b7ad9c",
-    })),
-  );
+  const unitInstances: InstanceSpec[] = visibleUnits.map((unit) => ({
+    id: unit.id,
+    position: getUnitLocalPosition(unit),
+    scale: [1.18, 0.46, 0.1],
+    color: AVAILABILITY_COLORS[unit.status],
+  }));
+
+  const balconyInstances: InstanceSpec[] = visibleUnits.map((unit) => ({
+    id: `balcony-${unit.id}`,
+    position: [
+      getUnitLocalPosition(unit)[0],
+      getUnitLocalPosition(unit)[1] - 0.22,
+      TOWER_DEPTH / 2 + 0.52,
+    ],
+    scale: [1.48, 0.07, 0.84],
+    color: night ? "#514b40" : "#b7ad9c",
+  }));
 
   const selectedUnit =
     selection.unitId && selection.tower === towerCode
@@ -226,8 +234,13 @@ function DevelopmentTower({
           onTowerSelect(towerCode);
         }}
       >
-        <boxGeometry args={[TOWER_WIDTH + 1.4, DEVELOPMENT_BASE_HEIGHT, TOWER_DEPTH + 1.1]} />
-        <meshStandardMaterial color={night ? "#3b3833" : "#b7ad9c"} roughness={0.8} />
+        <boxGeometry
+          args={[TOWER_WIDTH + 1.4, DEVELOPMENT_BASE_HEIGHT, TOWER_DEPTH + 1.1]}
+        />
+        <meshStandardMaterial
+          color={night ? "#3b3833" : "#b7ad9c"}
+          roughness={0.8}
+        />
       </mesh>
 
       {!isolated ? (
@@ -238,10 +251,11 @@ function DevelopmentTower({
             onTowerSelect(towerCode);
           }}
         >
-          <boxGeometry args={[TOWER_WIDTH - 0.3, towerHeight, TOWER_DEPTH - 0.3]} />
+          <boxGeometry
+            args={[TOWER_WIDTH - 0.3, towerHeight, TOWER_DEPTH - 0.3]}
+          />
           <meshPhysicalMaterial
-            color={night ? "#18242e" : "#647b85"
-            }
+            color={night ? "#18242e" : "#647b85"}
             roughness={0.12}
             metalness={0.22}
             transparent
@@ -263,7 +277,7 @@ function DevelopmentTower({
       )}
 
       <InstancedBoxes
-        key={`slabs-${towerCode}-${floors.join("-")}-${selection.floor}-${selection.tower}-${night}`}
+        key={`slabs-${towerCode}-${floors.join("-")}`}
         instances={slabInstances}
         onClick={(instanceId) => {
           const floor = floors[instanceId];
@@ -274,16 +288,15 @@ function DevelopmentTower({
       />
 
       <InstancedBoxes
-        key={`units-${towerCode}-${floors.join("-")}-${selection.unitId}-${night}`}
+        key={`units-${towerCode}-${floors.join("-")}`}
         instances={unitInstances}
         roughness={0.32}
         metalness={0.18}
         onClick={(instanceId) => {
-          const floor = floors[Math.floor(instanceId / 4)];
-          const unit = unitsForFloor(floor)[instanceId % 4];
+          const unit = visibleUnits[instanceId];
           if (!unit) return;
           onTowerSelect(towerCode);
-          onFloorSelect(towerCode, floor);
+          onFloorSelect(towerCode, unit.floorNumber);
           onUnitSelect(unit.id);
         }}
       />
@@ -317,7 +330,9 @@ function DevelopmentTower({
       {!isolated ? (
         <group>
           <mesh position={[0, towerHeight + 0.18, 0]} castShadow>
-            <boxGeometry args={[TOWER_WIDTH * 0.72, 0.12, TOWER_DEPTH * 0.62]} />
+            <boxGeometry
+              args={[TOWER_WIDTH * 0.72, 0.12, TOWER_DEPTH * 0.62]}
+            />
             <meshStandardMaterial
               color={night ? "#5a4c35" : "#8a7754"}
               roughness={0.35}
@@ -401,19 +416,40 @@ function MasterplanSite({ night }: { night: boolean }) {
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.04, 0]} receiveShadow>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, -0.04, 0]}
+        receiveShadow
+      >
         <planeGeometry args={[120, 120]} />
-        <meshStandardMaterial color={night ? "#101711" : "#647058"} roughness={1} />
+        <meshStandardMaterial
+          color={night ? "#101711" : "#647058"}
+          roughness={1}
+        />
       </mesh>
 
       {/* Internal ring road and arrival court */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 10]} receiveShadow>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.005, 10]}
+        receiveShadow
+      >
         <planeGeometry args={[42, 6.2]} />
-        <meshStandardMaterial color={night ? "#242422" : "#777168"} roughness={0.95} />
+        <meshStandardMaterial
+          color={night ? "#242422" : "#777168"}
+          roughness={0.95}
+        />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.008, 17]} receiveShadow>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.008, 17]}
+        receiveShadow
+      >
         <planeGeometry args={[6, 10]} />
-        <meshStandardMaterial color={night ? "#242422" : "#777168"} roughness={0.95} />
+        <meshStandardMaterial
+          color={night ? "#242422" : "#777168"}
+          roughness={0.95}
+        />
       </mesh>
       {[-1, 1].map((side) => (
         <mesh
@@ -423,14 +459,24 @@ function MasterplanSite({ night }: { night: boolean }) {
           receiveShadow
         >
           <planeGeometry args={[4.6, 30]} />
-          <meshStandardMaterial color={night ? "#242422" : "#777168"} roughness={0.95} />
+          <meshStandardMaterial
+            color={night ? "#242422" : "#777168"}
+            roughness={0.95}
+          />
         </mesh>
       ))}
 
       {/* Pedestrian pathway */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 4.5]} receiveShadow>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[0, 0.02, 4.5]}
+        receiveShadow
+      >
         <planeGeometry args={[36, 1.4]} />
-        <meshStandardMaterial color={night ? "#4b463d" : "#c5bbaa"} roughness={0.9} />
+        <meshStandardMaterial
+          color={night ? "#4b463d" : "#c5bbaa"}
+          roughness={0.9}
+        />
       </mesh>
       {Array.from({ length: 14 }, (_, index) => (
         <mesh
@@ -439,22 +485,39 @@ function MasterplanSite({ night }: { night: boolean }) {
           rotation={[-Math.PI / 2, 0, 0]}
         >
           <planeGeometry args={[1.5, 1.3]} />
-          <meshStandardMaterial color={night ? "#343431" : "#b8ad9a"} roughness={0.9} />
+          <meshStandardMaterial
+            color={night ? "#343431" : "#b8ad9a"}
+            roughness={0.9}
+          />
         </mesh>
       ))}
 
       {/* Parking area */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[-10.2, 0.015, 7.8]} receiveShadow>
+      <mesh
+        rotation={[-Math.PI / 2, 0, 0]}
+        position={[-10.2, 0.015, 7.8]}
+        receiveShadow
+      >
         <planeGeometry args={[8.2, 8.6]} />
-        <meshStandardMaterial color={night ? "#2d2d2b" : "#8a8379"} roughness={0.96} />
+        <meshStandardMaterial
+          color={night ? "#2d2d2b" : "#8a8379"}
+          roughness={0.96}
+        />
       </mesh>
-      <InstancedBoxes instances={parkingBays} castShadow={false} roughness={1} />
+      <InstancedBoxes
+        instances={parkingBays}
+        castShadow={false}
+        roughness={1}
+      />
 
       {/* Clubhouse */}
       <group position={[-7.2, 0, 10.5]}>
         <mesh position={[0, 1.15, 0]} castShadow receiveShadow>
           <boxGeometry args={[5.4, 2.3, 3.4]} />
-          <meshStandardMaterial color={night ? "#3a3732" : "#c7bba7"} roughness={0.78} />
+          <meshStandardMaterial
+            color={night ? "#3a3732" : "#c7bba7"}
+            roughness={0.78}
+          />
         </mesh>
         <mesh position={[0, 2.43, 0]} castShadow>
           <boxGeometry args={[6, 0.14, 4]} />
@@ -483,9 +546,16 @@ function MasterplanSite({ night }: { night: boolean }) {
 
       {/* Swimming pool and deck */}
       <group position={[7.4, 0, 10.5]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.035, 0]} receiveShadow>
+        <mesh
+          rotation={[-Math.PI / 2, 0, 0]}
+          position={[0, 0.035, 0]}
+          receiveShadow
+        >
           <planeGeometry args={[6.8, 4.4]} />
-          <meshStandardMaterial color={night ? "#58534a" : "#b4ab98"} roughness={0.82} />
+          <meshStandardMaterial
+            color={night ? "#58534a" : "#b4ab98"}
+            roughness={0.82}
+          />
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.06, 0]}>
           <planeGeometry args={[6.2, 3.8]} />
@@ -510,7 +580,11 @@ function MasterplanSite({ night }: { night: boolean }) {
         <group key={x} position={[x, 0, 7.2]}>
           <mesh position={[0, 1.5, 0]} castShadow>
             <cylinderGeometry args={[0.05, 0.08, 3, 8]} />
-            <meshStandardMaterial color="#30302d" metalness={0.8} roughness={0.35} />
+            <meshStandardMaterial
+              color="#30302d"
+              metalness={0.8}
+              roughness={0.35}
+            />
           </mesh>
           <mesh position={[0, 3, 0]}>
             <sphereGeometry args={[0.16, 12, 12]} />

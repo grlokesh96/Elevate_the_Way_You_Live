@@ -1,6 +1,5 @@
 "use client";
-
-import { Canvas } from "@react-three/fiber";
+import { AdaptiveCanvas } from "./adaptive-canvas";
 
 import { ElevoraBuilding } from "@/components/3d/elevora-building";
 import { HERO_BUILDING_TOWERS } from "@/components/3d/building-specs";
@@ -18,18 +17,20 @@ interface HeroSceneProps {
   onReady: () => void;
 }
 
-export function HeroScene({ active, night, paused, resetSignal, onReady }: HeroSceneProps) {
+export function HeroScene({
+  active,
+  night,
+  paused,
+  resetSignal,
+  onReady,
+}: HeroSceneProps) {
   return (
-    <Canvas
-      frameloop={!active ? "never" : paused ? "demand" : "always"}
-      shadows
-      dpr={[1, 1.75]}
+    <AdaptiveCanvas
+      hero
+      active={active}
+      animated={!paused}
+      onPreview={onReady}
       camera={{ position: [19, 10.5, 20], fov: 38, near: 0.1, far: 220 }}
-      gl={{
-        antialias: true,
-        alpha: false,
-        powerPreference: "high-performance",
-      }}
       onCreated={() => onReady()}
       aria-label="Interactive 3D architectural scene of the fictional Elevora residence"
       role="img"
@@ -40,7 +41,7 @@ export function HeroScene({ active, night, paused, resetSignal, onReady }: HeroS
         <ElevoraBuilding towers={HERO_BUILDING_TOWERS} night={night} />
         <EstateLandscape night={night} />
       </group>
-    </Canvas>
+    </AdaptiveCanvas>
   );
 }
 
