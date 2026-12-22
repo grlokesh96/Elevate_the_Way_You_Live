@@ -1,29 +1,33 @@
 "use client";
+import { AdaptiveCanvas } from "./adaptive-canvas";
 
-import { Canvas } from "@react-three/fiber";
 import { OrbitControls } from "@react-three/drei";
 
-import {
-  type BuildingTowerSpec,
-} from "@/components/3d/building-specs";
+import { type BuildingTowerSpec } from "@/components/3d/building-specs";
 import { ElevoraBuilding } from "@/components/3d/elevora-building";
 import {
   EstateLandscape,
   SceneEnvironment,
 } from "@/components/3d/scene-environment";
 
+import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 interface PropertySceneProps {
+  poster?: string;
   towers: BuildingTowerSpec[];
   night?: boolean;
 }
 
-export function PropertyScene({ towers, night = false }: PropertySceneProps) {
+export function PropertyScene({
+  towers,
+  night = false,
+  poster,
+}: PropertySceneProps) {
+  const reduced = usePrefersReducedMotion();
   return (
-    <Canvas
-      shadows
-      dpr={[1, 1.5]}
+    <AdaptiveCanvas
+      animated={!reduced}
+      poster={poster}
       camera={{ position: [16, 9, 18], fov: 42, near: 0.1, far: 180 }}
-      gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
       aria-label="Interactive 3D preview of a fictional Elevora property"
       role="img"
     >
@@ -39,10 +43,10 @@ export function PropertyScene({ towers, night = false }: PropertySceneProps) {
         minDistance={9}
         maxDistance={36}
         maxPolarAngle={Math.PI / 2.05}
-        autoRotate
+        autoRotate={!reduced}
         autoRotateSpeed={0.55}
       />
-    </Canvas>
+    </AdaptiveCanvas>
   );
 }
 

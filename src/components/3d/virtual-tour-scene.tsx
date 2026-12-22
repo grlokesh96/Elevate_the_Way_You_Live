@@ -7,6 +7,8 @@
  */
 /* eslint-disable react-hooks/immutability */
 
+import { useQuality } from "./adaptive-canvas";
+import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
 import { Html } from "@react-three/drei";
 import { useFrame, useThree } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
@@ -20,10 +22,7 @@ import {
 } from "@/lib/floor-plan-geometry";
 import { useFloorMaterial, useWallMaterial } from "@/lib/procedural-materials";
 import { getTourHotspots } from "@/lib/virtual-tour-rooms";
-import type {
-  DimensionedFloorPlan,
-  DimensionedRoom,
-} from "@/types/floor-plan";
+import type { DimensionedFloorPlan, DimensionedRoom } from "@/types/floor-plan";
 import type { VirtualTourPreferences } from "@/types/virtual-tour";
 import { WALL_COLORS } from "@/constants/virtual-tour";
 
@@ -45,9 +44,7 @@ export interface TourCameraPose {
   fov: number;
 }
 
-export function getRoomCameraPose(
-  room: DimensionedRoom,
-): TourCameraPose {
+export function getRoomCameraPose(room: DimensionedRoom): TourCameraPose {
   return {
     x: room.rect.x + room.rect.width / 2,
     z: room.rect.z + room.rect.depth / 2,
@@ -68,7 +65,8 @@ function TourCameraRig({
   interactive: boolean;
   autoRotate: boolean;
 }) {
-  const { camera, gl } = useThree();
+  const reduced = usePrefersReducedMotion();
+  const { invalidate, gl } = useThree();
   const poseRef = useRef<TourCameraPose>(getRoomCameraPose(room));
   const transitionRef = useRef<{
     active: boolean;
@@ -93,7 +91,7 @@ function TourCameraRig({
     const next = getRoomCameraPose(room);
     const current = poseRef.current;
     transitionRef.current = {
-      active: true,
+      active: !reduced,
       elapsed: 0,
       from: { ...current },
       to: {
@@ -102,7 +100,9 @@ function TourCameraRig({
         fov: current.fov,
       },
     };
-  }, [room, transitionKey]);
+    if (reduced) poseRef.current = transitionRef.current.to;
+    invalidate();
+  }, [room, transitionKey, invalidate, reduced]);
 
   useEffect(() => {
     if (!interactive) return;
@@ -123,6 +123,7 @@ function TourCameraRig({
 
     const handlePointerMove = (event: PointerEvent) => {
       if (!dragRef.current.active) return;
+      invalidate();
       const deltaX = event.clientX - dragRef.current.x;
       const deltaY = event.clientY - dragRef.current.y;
       if (Math.abs(deltaX) + Math.abs(deltaY) > 1) {
@@ -151,10 +152,12 @@ function TourCameraRig({
         42,
         78,
       );
+      invalidate();
       poseRef.current.fov = fovRef.current;
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      invalidate();
       if (event.key === "ArrowLeft") {
         poseRef.current.yaw += 0.12;
         event.preventDefault();
@@ -189,7 +192,7 @@ function TourCameraRig({
       canvas.removeEventListener("wheel", handleWheel);
       canvas.removeEventListener("keydown", handleKeyDown);
     };
-  }, [gl, interactive]);
+  }, [gl, interactive, invalidate]);
 
   useFrame((state, delta) => {
     const step = Math.min(delta, 0.08);
@@ -197,19 +200,28 @@ function TourCameraRig({
     let pose = poseRef.current;
 
     if (transition.active) {
+      state.invalidate();
       transition.elapsed += step;
       const progress = Math.min(1, transition.elapsed / TRANSITION_DURATION);
       const eased = easeInOutCubic(progress);
       pose = {
         x: THREE.MathUtils.lerp(transition.from.x, transition.to.x, eased),
         z: THREE.MathUtils.lerp(transition.from.z, transition.to.z, eased),
-        yaw: THREE.MathUtils.lerp(transition.from.yaw, transition.to.yaw, eased),
+        yaw: THREE.MathUtils.lerp(
+          transition.from.yaw,
+          transition.to.yaw,
+          eased,
+        ),
         pitch: THREE.MathUtils.lerp(
           transition.from.pitch,
           transition.to.pitch,
           eased,
         ),
-        fov: THREE.MathUtils.lerp(transition.from.fov, transition.to.fov, eased),
+        fov: THREE.MathUtils.lerp(
+          transition.from.fov,
+          transition.to.fov,
+          eased,
+        ),
       };
       if (progress >= 1) {
         transition.active = false;
@@ -248,7 +260,10 @@ function TourRoom({
 }) {
   const wallColor = WALL_COLORS[preferences.wallColor].value;
   const wallMaterial = useWallMaterial(wallColor);
-  const floorMaterial = useFloorMaterial(preferences.flooring);
+  const floorMaterial = useFloorMaterial(
+    preferences.flooring,
+    useQuality() === "Low" ? 256 : 512,
+  );
   const hotspots = useMemo(
     () => (interactive ? getTourHotspots(plan, room.id) : []),
     [interactive, plan, room.id],
@@ -270,9 +285,7 @@ function TourRoom({
           receiveShadow
           material={wallMaterial}
         >
-          <boxGeometry
-            args={[wall.size[0], TOUR_WALL_HEIGHT, wall.size[2]]}
-          />
+          <boxGeometry args={[wall.size[0], TOUR_WALL_HEIGHT, wall.size[2]]} />
         </mesh>
       ))}
 
@@ -284,9 +297,7 @@ function TourRoom({
         ]}
         receiveShadow
       >
-        <boxGeometry
-          args={[room.rect.width, 0.12, room.rect.depth]}
-        />
+        <boxGeometry args={[room.rect.width, 0.12, room.rect.depth]} />
         <meshStandardMaterial
           color="#f3eee4"
           roughness={0.95}
@@ -298,13 +309,7 @@ function TourRoom({
         .filter((window) => window.roomId === room.id)
         .map((window) => (
           <group key={window.id}>
-            <mesh
-              position={[
-                window.x,
-                TOUR_WALL_HEIGHT * 0.58,
-                window.z,
-              ]}
-            >
+            <mesh position={[window.x, TOUR_WALL_HEIGHT * 0.58, window.z]}>
               <boxGeometry
                 args={
                   window.orientation === "horizontal"
@@ -322,13 +327,7 @@ function TourRoom({
                 opacity={0.72}
               />
             </mesh>
-            <mesh
-              position={[
-                window.x,
-                TOUR_WALL_HEIGHT * 0.58,
-                window.z,
-              ]}
-            >
+            <mesh position={[window.x, TOUR_WALL_HEIGHT * 0.58, window.z]}>
               <boxGeometry
                 args={
                   window.orientation === "horizontal"
@@ -345,10 +344,7 @@ function TourRoom({
         .filter((door) => door.roomId === room.id)
         .map((door) => (
           <group key={door.id}>
-            <mesh
-              position={[door.x, 3.6, door.z]}
-              castShadow
-            >
+            <mesh position={[door.x, 3.6, door.z]} castShadow>
               <boxGeometry
                 args={
                   door.orientation === "horizontal"
@@ -405,10 +401,7 @@ function TourRoom({
         ) : null}
       </group>
 
-      <InteriorFurniture
-        room={room}
-        style={preferences.furnitureStyle}
-      />
+      <InteriorFurniture room={room} style={preferences.furnitureStyle} />
 
       {hotspots.map((hotspot) => (
         <Html

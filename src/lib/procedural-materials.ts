@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import * as THREE from "three";
 
 import type { FlooringId } from "@/types/virtual-tour";
@@ -9,6 +9,7 @@ function createCanvas(size: number) {
   const canvas = document.createElement("canvas");
   canvas.width = size;
   canvas.height = size;
+  canvas.getContext("2d")?.scale(size / 512, size / 512);
   return canvas;
 }
 
@@ -20,8 +21,8 @@ function seededRandom(seed: number) {
   };
 }
 
-function createMarbleTexture(seed = 11) {
-  const canvas = createCanvas(512);
+function createMarbleTexture(size: number, seed = 11) {
+  const canvas = createCanvas(size);
   const context = canvas.getContext("2d")!;
   const random = seededRandom(seed);
   context.fillStyle = "#e9e4dc";
@@ -43,9 +44,7 @@ function createMarbleTexture(seed = 11) {
       );
     }
     context.strokeStyle =
-      index % 3 === 0
-        ? "rgba(151,135,108,0.24)"
-        : "rgba(120,113,104,0.16)";
+      index % 3 === 0 ? "rgba(151,135,108,0.24)" : "rgba(120,113,104,0.16)";
     context.lineWidth = 0.6 + random() * 2.2;
     context.stroke();
   }
@@ -57,8 +56,8 @@ function createMarbleTexture(seed = 11) {
   return texture;
 }
 
-function createWoodTexture(seed = 23) {
-  const canvas = createCanvas(512);
+function createWoodTexture(size: number, seed = 23) {
+  const canvas = createCanvas(size);
   const context = canvas.getContext("2d")!;
   const random = seededRandom(seed);
   context.fillStyle = "#9a6f47";
@@ -92,8 +91,8 @@ function createWoodTexture(seed = 23) {
   return texture;
 }
 
-function createGraniteTexture(seed = 37) {
-  const canvas = createCanvas(512);
+function createGraniteTexture(size: number, seed = 37) {
+  const canvas = createCanvas(size);
   const context = canvas.getContext("2d")!;
   const random = seededRandom(seed);
   context.fillStyle = "#5c5a56";
@@ -113,8 +112,8 @@ function createGraniteTexture(seed = 37) {
   return texture;
 }
 
-function createCeramicTexture(seed = 51) {
-  const canvas = createCanvas(512);
+function createCeramicTexture(size: number, seed = 51) {
+  const canvas = createCanvas(size);
   const context = canvas.getContext("2d")!;
   const random = seededRandom(seed);
   context.fillStyle = "#d8d3c9";
@@ -145,16 +144,16 @@ function createCeramicTexture(seed = 51) {
   return texture;
 }
 
-export function useFloorMaterial(flooring: FlooringId) {
-  return useMemo(() => {
+export function useFloorMaterial(flooring: FlooringId, size = 512) {
+  const material = useMemo(() => {
     const texture =
       flooring === "italian-marble"
-        ? createMarbleTexture()
+        ? createMarbleTexture(size)
         : flooring === "wooden-flooring"
-          ? createWoodTexture()
+          ? createWoodTexture(size)
           : flooring === "granite"
-            ? createGraniteTexture()
-            : createCeramicTexture();
+            ? createGraniteTexture(size)
+            : createCeramicTexture(size);
 
     const parameters = {
       "italian-marble": { roughness: 0.22, metalness: 0.08 },
@@ -168,11 +167,19 @@ export function useFloorMaterial(flooring: FlooringId) {
       roughness: parameters.roughness,
       metalness: parameters.metalness,
     });
-  }, [flooring]);
+  }, [flooring, size]);
+  useEffect(
+    () => () => {
+      material.map?.dispose();
+      material.dispose();
+    },
+    [material],
+  );
+  return material;
 }
 
 export function useWallMaterial(color: string) {
-  return useMemo(
+  const material = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
         color,
@@ -181,4 +188,6 @@ export function useWallMaterial(color: string) {
       }),
     [color],
   );
+  useEffect(() => () => material.dispose(), [material]);
+  return material;
 }

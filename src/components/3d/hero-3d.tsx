@@ -104,27 +104,31 @@ export function Hero3D() {
           type="button"
           onClick={() => setNight((value) => !value)}
           aria-pressed={night}
-          className="inline-flex h-11 items-center gap-2 border border-white/20 bg-midnight/65 px-4 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory backdrop-blur-md transition-colors hover:border-champagne hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+          className="inline-flex h-11 w-11 items-center justify-center sm:w-auto sm:gap-2 border border-white/20 bg-midnight/65 sm:px-4 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory backdrop-blur-md transition-colors hover:border-champagne hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
         >
           {night ? (
             <Sun aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
           ) : (
             <Moon aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
           )}
-          {night ? "Day mode" : "Night mode"}
+          <span className="sr-only sm:not-sr-only">
+            {night ? "Day mode" : "Night mode"}
+          </span>
         </button>
         <button
           type="button"
           onClick={() => setUserPaused(!paused)}
           aria-pressed={paused}
-          className="inline-flex h-11 items-center gap-2 border border-white/20 bg-midnight/65 px-4 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory backdrop-blur-md transition-colors hover:border-champagne hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
+          className="inline-flex h-11 w-11 items-center justify-center sm:w-auto sm:gap-2 border border-white/20 bg-midnight/65 sm:px-4 font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory backdrop-blur-md transition-colors hover:border-champagne hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
         >
           {paused ? (
             <Play aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
           ) : (
             <Pause aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
           )}
-          {paused ? "Play animations" : "Pause animations"}
+          <span className="sr-only sm:not-sr-only">
+            {paused ? "Play animations" : "Pause animations"}
+          </span>
         </button>
         {showScene ? (
           <button
@@ -133,7 +137,11 @@ export function Hero3D() {
             className="inline-flex h-11 w-11 items-center justify-center border border-white/20 bg-midnight/65 text-ivory backdrop-blur-md transition-colors hover:border-champagne hover:text-champagne focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-champagne"
             aria-label="Reset 3D camera"
           >
-            <RotateCcw aria-hidden="true" className="h-4 w-4" strokeWidth={1.5} />
+            <RotateCcw
+              aria-hidden="true"
+              className="h-4 w-4"
+              strokeWidth={1.5}
+            />
           </button>
         ) : null}
       </div>
