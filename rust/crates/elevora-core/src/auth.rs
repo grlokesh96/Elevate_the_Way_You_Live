@@ -178,6 +178,32 @@ impl AuthCookie {
         base64url_encode(self.to_json().to_json().as_bytes())
     }
 
+    /// Signs the cookie with the server secret: `payload.signature`.
+    ///
+    /// The payload stays readable (it is not a secret) but cannot be modified:
+    /// without the secret an attacker cannot produce a valid signature, so a
+    /// forged `userId` never reaches the store.
+    #[must_use]
+    pub fn encode_signed(&self, secret: &str) -> String {
+        let payload = self.encode();
+        let signature = cookie_signature(&payload, secret);
+        format!("{payload}.{signature}")
+    }
+
+    /// Verifies the signature, then decodes. Rejects unsigned or tampered input.
+    #[must_use]
+    pub fn decode_signed(value: &str, secret: &str) -> Option<Self> {
+        let (payload, signature) = value.rsplit_once('.')?;
+        if signature.len() != 64 {
+            return None;
+        }
+        let expected = cookie_signature(payload, secret);
+        if !constant_time_eq(expected.as_bytes(), signature.as_bytes()) {
+            return None;
+        }
+        Self::decode(payload)
+    }
+
     #[must_use]
     pub fn decode(value: &str) -> Option<Self> {
         let decoded = base64url_decode(value)?;
@@ -414,6 +440,23 @@ pub fn demo_password() -> String {
 
 /// Hex encoding.
 #[must_use]
+/// Signature over a cookie payload, bound to the server secret.
+fn cookie_signature(payload: &str, secret: &str) -> String {
+    hex(&sha256(format!("{secret}.{payload}").as_bytes()))
+}
+
+/// Compares two byte strings without an early exit.
+fn constant_time_eq(left: &[u8], right: &[u8]) -> bool {
+    if left.len() != right.len() {
+        return false;
+    }
+    let mut difference = 0_u8;
+    for (a, b) in left.iter().zip(right) {
+        difference |= a ^ b;
+    }
+    difference == 0
+}
+
 pub fn hex(bytes: &[u8]) -> String {
     let mut out = String::with_capacity(bytes.len() * 2);
     for byte in bytes {
@@ -580,6 +623,37 @@ mod tests {
         AuthCookie, Profile, UserRole, base64url_decode, base64url_encode, demo_password,
         demo_seeds, hash_password, sha256, validate_password, verify_password,
     };
+
+    #[test]
+    fn signed_cookies_round_trip_and_reject_tampering() {
+        let cookie = AuthCookie {
+            provider: "local-demo".to_string(),
+            token: "token".to_string(),
+            user_id: Some("demo-admin-01".to_string()),
+            email: Some("demo.admin@elevora.example".to_string()),
+            name: Some("Demo Admin".to_string()),
+            role: Some("admin".to_string()),
+            expires_at: "2030-01-01T00:00:00.000Z".to_string(),
+        };
+        let secret = "server-secret";
+        let signed = cookie.encode_signed(secret);
+        let decoded = AuthCookie::decode_signed(&signed, secret).expect("valid signature");
+        assert_eq!(decoded.user_id.as_deref(), Some("demo-admin-01"));
+
+        // Wrong secret, missing signature and a rewritten payload all fail.
+        assert!(AuthCookie::decode_signed(&signed, "other-secret").is_none());
+        assert!(AuthCookie::decode_signed(&cookie.encode(), secret).is_none());
+        let forged = AuthCookie {
+            user_id: Some("demo-customer-01".to_string()),
+            ..cookie.clone()
+        };
+        let (payload, signature) = signed.rsplit_once('.').expect("two parts");
+        let _ = payload;
+        assert!(
+            AuthCookie::decode_signed(&format!("{}.{signature}", forged.encode()), secret)
+                .is_none()
+        );
+    }
 
     #[test]
     fn sha256_matches_known_vectors() {

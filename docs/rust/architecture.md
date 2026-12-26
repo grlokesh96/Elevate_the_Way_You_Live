@@ -113,8 +113,13 @@ strict default, and the production deployment must leave this unset.
 
 ### Authorisation rules
 
-- The session cookie only *names* the account. Identity and role are read from
-  the server store on every request, so a tampered cookie cannot escalate.
+- The session cookie is **signed** with a server secret (env
+  `ELEVORA_SESSION_SECRET` or an auto-generated `$DATA/session-secret`, mode
+  0600). Verification happens before the store is consulted, so an unsigned or
+  edited payload is treated as “no session” — a forged `userId` never reaches
+  the store. The payload stays readable; it carries no secret.
+- The cookie only *names* the account; identity and role are re-read from the
+  store on every request, so a stale cookie cannot escalate after a role change.
 - `/admin*` renderers and mutations both re-check `UserRole::Admin`; a customer
   POSTing an admin form gets **403**, not a redirect.
 - Dashboard reads are scoped by `session.user_id`; another user's booking id is
@@ -202,5 +207,8 @@ cd rust
 cargo run --release -p elevora-server    # http://0.0.0.0:3000
 ```
 
-`PORT`, `ELEVORA_ENV`, `ELEVORA_DATA_DIR`, `ELEVORA_ROOT` and `DATABASE_URL`
-are honoured; `ELEVORA_LOG=1` prints per-request timings.
+`PORT`, `ELEVORA_ENV`, `ELEVORA_DATA_DIR`, `ELEVORA_ROOT`,
+`ELEVORA_PUBLIC_DIR`, `ELEVORA_STATIC_DIR`, `ELEVORA_SESSION_SECRET`,
+`ELEVORA_FRAME_ANCESTORS` and `DATABASE_URL` are honoured; `ELEVORA_LOG=1`
+prints per-request timings. Deployment steps (systemd, TLS proxy, Docker,
+smoke tests, limits) live in the root `README.md` → “Deploying the Rust build”.

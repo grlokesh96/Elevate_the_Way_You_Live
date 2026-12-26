@@ -40,22 +40,44 @@ impl Config {
     }
 
     fn from_env() -> Self {
-        let root = std::env::var("ELEVORA_ROOT").map_or_else(
+        // `rust/` is the workspace root; the repository root is its parent. That
+        // path is baked in at compile time, so it is only a *default*: when the
+        // binary is deployed elsewhere (no `public/` next to it) fall back to the
+        // working directory, which is the documented deployment layout.
+        let baked_root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .map_or_else(|| PathBuf::from("."), Path::to_path_buf);
+        let root = std::env::var("ELEVORA_ROOT")
+            .map(PathBuf::from)
+            .unwrap_or_else(|_| {
+                if baked_root.join("public").is_dir() {
+                    baked_root
+                } else {
+                    std::env::current_dir().unwrap_or_else(|_| PathBuf::from("."))
+                }
+            });
+        // Assets are read from disk at runtime, so resolve both roots to absolute
+        // paths: the traversal guard compares canonical paths.
+        let public_dir = absolute(
+            std::env::var("ELEVORA_PUBLIC_DIR").map_or_else(|_| root.join("public"), PathBuf::from),
+        );
+        let static_dir = absolute(std::env::var("ELEVORA_STATIC_DIR").map_or_else(
             |_| {
-                // `rust/` is the workspace root; the repository root is its parent.
-                Path::new(env!("CARGO_MANIFEST_DIR"))
-                    .ancestors()
-                    .nth(3)
-                    .map_or_else(|| PathBuf::from("."), Path::to_path_buf)
+                let in_tree = root.join("rust/crates/elevora-web/static");
+                if in_tree.is_dir() {
+                    in_tree
+                } else {
+                    root.join("static")
+                }
             },
             PathBuf::from,
-        );
+        ));
         let database = if std::env::var("DATABASE_URL").is_ok() {
             "configured".to_string()
         } else {
             "unavailable".to_string()
         };
-        let static_dir = root.join("rust/crates/elevora-web/static");
         Self {
             port: std::env::var("PORT")
                 .ok()
@@ -64,7 +86,7 @@ impl Config {
             environment: std::env::var("ELEVORA_ENV").unwrap_or_else(|_| "production".to_string()),
             data_dir: std::env::var("ELEVORA_DATA_DIR")
                 .map_or_else(|_| root.join(".elevora-data"), PathBuf::from),
-            public_dir: root.join("public"),
+            public_dir,
             static_dir,
             database,
             frame_ancestors: std::env::var("ELEVORA_FRAME_ANCESTORS")
@@ -72,6 +94,50 @@ impl Config {
                 .filter(|value| !value.trim().is_empty()),
         }
     }
+}
+
+/// Secret that signs session cookies.
+///
+/// `ELEVORA_SESSION_SECRET` wins (multi-instance or secret-managed setups).
+/// Otherwise a random secret is generated once and persisted next to the demo
+/// store, so sessions survive restarts without anyone having to configure it.
+fn session_secret(config: &Config) -> String {
+    if let Ok(value) = std::env::var("ELEVORA_SESSION_SECRET") {
+        let trimmed = value.trim();
+        if !trimmed.is_empty() {
+            return trimmed.to_string();
+        }
+    }
+    let path = config.data_dir.join("session-secret");
+    if let Ok(existing) = std::fs::read_to_string(&path) {
+        let trimmed = existing.trim();
+        if trimmed.len() >= 32 {
+            return trimmed.to_string();
+        }
+    }
+    let generated = elevora_core::auth::random_token(32);
+    if std::fs::create_dir_all(&config.data_dir).is_err() {
+        eprintln!("elevora: could not create {}", config.data_dir.display());
+    }
+    match std::fs::write(&path, format!("{generated}\n")) {
+        Ok(()) => {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600));
+            }
+            println!("elevora session secret: generated {}", path.display());
+        }
+        Err(error) => eprintln!(
+            "elevora: could not persist the session secret ({error}); sessions will not survive a restart"
+        ),
+    }
+    generated
+}
+
+/// Absolute form of `path` when it exists, else the path as given.
+fn absolute(path: PathBuf) -> PathBuf {
+    Path::canonicalize(&path).unwrap_or(path)
 }
 
 fn main() {
@@ -105,6 +171,7 @@ fn main() {
         environment: config.environment.clone(),
         started_at,
         database: config.database.clone(),
+        session_secret: session_secret(&config),
     });
     let config = Arc::new(config);
     let requests = Arc::new(AtomicU64::new(0));

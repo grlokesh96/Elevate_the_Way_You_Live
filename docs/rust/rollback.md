@@ -46,6 +46,9 @@ images in `public/`, which are read-only in both.
 - Demo data lives in `.elevora-data/elevora-store.json` (git-ignored). Deleting
   it is safe; it is only demo accounts, bookings, enquiries, overrides and the
   transfer ledger.
+- Session cookies are signed with `ELEVORA_SESSION_SECRET`, or with a generated
+  `$ELEVORA_DATA_DIR/session-secret` (mode 0600). Rotating or deleting it is the
+  supported way to invalidate every session.
 - Demo passwords are hashed with salted SHA-256 in that file; the seeded
   accounts use the reference demo password (`DemoElevora!2026`). This is a
   demo-grade KDF choice, acceptable for fictional accounts, **not** for real
