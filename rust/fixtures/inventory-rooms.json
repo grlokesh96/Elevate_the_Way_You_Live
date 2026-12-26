@@ -1,0 +1,167 @@
+{
+  "A-12-03": [
+    {
+      "id": "room-a-12-03-living",
+      "unitId": "A-12-03",
+      "name": "Living & Dining",
+      "type": "living",
+      "areaSqft": 431,
+      "dimensions": "20 ft × 18 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-a-12-03-kitchen",
+      "unitId": "A-12-03",
+      "name": "Kitchen",
+      "type": "kitchen",
+      "areaSqft": 169,
+      "isDemo": true
+    },
+    {
+      "id": "room-a-12-03-primary",
+      "unitId": "A-12-03",
+      "name": "Primary Bedroom",
+      "type": "bedroom",
+      "areaSqft": 262,
+      "dimensions": "14 ft × 13 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-a-12-03-bedroom-2",
+      "unitId": "A-12-03",
+      "name": "Bedroom Two",
+      "type": "bedroom",
+      "areaSqft": 200,
+      "dimensions": "12 ft × 12 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-a-12-03-bedroom-3",
+      "unitId": "A-12-03",
+      "name": "Bedroom Three",
+      "type": "bedroom",
+      "areaSqft": 185,
+      "dimensions": "11 ft 6 in × 12 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-a-12-03-balcony",
+      "unitId": "A-12-03",
+      "name": "Sky Balcony",
+      "type": "balcony",
+      "areaSqft": 108,
+      "dimensions": "10 ft × 6 ft",
+      "isDemo": true
+    }
+  ],
+  "B-05-01": [
+    {
+      "id": "room-b-05-01-living",
+      "unitId": "B-05-01",
+      "name": "Living & Dining",
+      "type": "living",
+      "areaSqft": 274,
+      "dimensions": "17 ft × 15 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-b-05-01-kitchen",
+      "unitId": "B-05-01",
+      "name": "Kitchen",
+      "type": "kitchen",
+      "areaSqft": 108,
+      "isDemo": true
+    },
+    {
+      "id": "room-b-05-01-primary",
+      "unitId": "B-05-01",
+      "name": "Primary Bedroom",
+      "type": "bedroom",
+      "areaSqft": 167,
+      "dimensions": "14 ft × 13 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-b-05-01-bedroom-2",
+      "unitId": "B-05-01",
+      "name": "Bedroom Two",
+      "type": "bedroom",
+      "areaSqft": 127,
+      "dimensions": "12 ft × 12 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-b-05-01-balcony",
+      "unitId": "B-05-01",
+      "name": "Sky Balcony",
+      "type": "balcony",
+      "areaSqft": 69,
+      "dimensions": "10 ft × 6 ft",
+      "isDemo": true
+    }
+  ],
+  "C-20-04": [
+    {
+      "id": "room-c-20-04-living",
+      "unitId": "C-20-04",
+      "name": "Living & Dining",
+      "type": "living",
+      "areaSqft": 554,
+      "dimensions": "20 ft × 18 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-c-20-04-kitchen",
+      "unitId": "C-20-04",
+      "name": "Kitchen",
+      "type": "kitchen",
+      "areaSqft": 218,
+      "isDemo": true
+    },
+    {
+      "id": "room-c-20-04-primary",
+      "unitId": "C-20-04",
+      "name": "Primary Bedroom",
+      "type": "bedroom",
+      "areaSqft": 337,
+      "dimensions": "14 ft × 13 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-c-20-04-bedroom-2",
+      "unitId": "C-20-04",
+      "name": "Bedroom Two",
+      "type": "bedroom",
+      "areaSqft": 257,
+      "dimensions": "12 ft × 12 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-c-20-04-bedroom-3",
+      "unitId": "C-20-04",
+      "name": "Bedroom Three",
+      "type": "bedroom",
+      "areaSqft": 238,
+      "dimensions": "11 ft 6 in × 12 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-c-20-04-bedroom-4",
+      "unitId": "C-20-04",
+      "name": "Bedroom Four",
+      "type": "bedroom",
+      "areaSqft": 238,
+      "dimensions": "12 ft × 12 ft",
+      "isDemo": true
+    },
+    {
+      "id": "room-c-20-04-balcony",
+      "unitId": "C-20-04",
+      "name": "Sky Balcony",
+      "type": "balcony",
+      "areaSqft": 139,
+      "dimensions": "10 ft × 6 ft",
+      "isDemo": true
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/elevora-core",
+    "crates/elevora-web",
+    "crates/elevora-wasm",
+    "crates/elevora-server",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+authors = ["Elevora Demonstration Team"]
+rust-version = "1.88"
+
+# `unsafe_code` is denied workspace-wide. The single exception is the WASM
+# crate, which needs `#[unsafe(no_mangle)]` on scalar-only C ABI exports; it is
+# allowed there explicitly, and contains no unsafe blocks or pointers.
+[workspace.lints.rust]
+unsafe_code = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,87 @@
+{
+  "defaultSelection": {
+    "tower": "A",
+    "floor": 12,
+    "unitId": null,
+    "isolatedFloor": null
+  },
+  "cases": [
+    {
+      "query": "tower=A&floor=12&unit=A-12-03",
+      "selection": {
+        "tower": "A",
+        "floor": 12,
+        "unitId": "A-12-03",
+        "isolatedFloor": null
+      },
+      "label": "Tower A · Floor 12 · A-12-03",
+      "url": "/explore-3d?tower=A&floor=12&unit=A-12-03"
+    },
+    {
+      "query": "unit=A-12-03",
+      "selection": {
+        "tower": "A",
+        "floor": 12,
+        "unitId": "A-12-03",
+        "isolatedFloor": null
+      },
+      "label": "Tower A · Floor 12 · A-12-03",
+      "url": "/explore-3d?tower=A&floor=12&unit=A-12-03"
+    },
+    {
+      "query": "tower=B&floor=7",
+      "selection": {
+        "tower": "B",
+        "floor": 7,
+        "unitId": null,
+        "isolatedFloor": null
+      },
+      "label": "Tower B · Floor 7",
+      "url": "/explore-3d?tower=B&floor=7"
+    },
+    {
+      "query": "tower=z&floor=99",
+      "selection": {
+        "tower": "A",
+        "floor": 12,
+        "unitId": null,
+        "isolatedFloor": null
+      },
+      "label": "Tower A · Floor 12",
+      "url": "/explore-3d?tower=A&floor=12"
+    },
+    {
+      "query": "floor=0",
+      "selection": {
+        "tower": "A",
+        "floor": 12,
+        "unitId": null,
+        "isolatedFloor": null
+      },
+      "label": "Tower A · Floor 12",
+      "url": "/explore-3d?tower=A&floor=12"
+    },
+    {
+      "query": "unit=B-01-01&isolate=3",
+      "selection": {
+        "tower": "B",
+        "floor": 1,
+        "unitId": "B-01-01",
+        "isolatedFloor": 3
+      },
+      "label": "Tower B · Floor 1 · B-01-01 · Floor 3 isolated",
+      "url": "/explore-3d?tower=B&floor=1&unit=B-01-01&isolate=3"
+    },
+    {
+      "query": "tower=C&floor=20&isolate=20",
+      "selection": {
+        "tower": "C",
+        "floor": 20,
+        "unitId": null,
+        "isolatedFloor": 20
+      },
+      "label": "Tower C · Floor 20 · Floor 20 isolated",
+      "url": "/explore-3d?tower=C&floor=20&isolate=20"
+    }
+  ]
+}
