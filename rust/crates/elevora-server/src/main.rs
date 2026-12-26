@@ -27,9 +27,18 @@ struct Config {
     public_dir: PathBuf,
     static_dir: PathBuf,
     database: String,
+    frame_ancestors: Option<String>,
 }
 
 impl Config {
+    /// Hardening policy for this process: strict unless a preview shell was
+    /// explicitly allow-listed through `ELEVORA_FRAME_ANCESTORS`.
+    fn security(&self) -> http::SecurityPolicy {
+        http::SecurityPolicy {
+            frame_ancestors: self.frame_ancestors.clone(),
+        }
+    }
+
     fn from_env() -> Self {
         let root = std::env::var("ELEVORA_ROOT").map_or_else(
             |_| {
@@ -58,6 +67,9 @@ impl Config {
             public_dir: root.join("public"),
             static_dir,
             database,
+            frame_ancestors: std::env::var("ELEVORA_FRAME_ANCESTORS")
+                .ok()
+                .filter(|value| !value.trim().is_empty()),
         }
     }
 }
@@ -107,6 +119,10 @@ fn main() {
         config.data_dir.display(),
         info.database
     );
+    match config.frame_ancestors.as_deref() {
+        Some(list) => println!("elevora framing: allowed for {list} (X-Frame-Options omitted)"),
+        None => println!("elevora framing: same-origin only"),
+    }
 
     for stream in listener.incoming() {
         match stream {
@@ -148,6 +164,7 @@ fn serve(
                 &[("cache-control".to_string(), "no-store".to_string())],
                 body.as_bytes(),
                 false,
+                &config.security(),
             );
         }
     };
@@ -174,6 +191,7 @@ fn serve(
                 &[("cache-control".to_string(), cache.to_string())],
                 &response.2,
                 head_only,
+                &config.security(),
             );
         }
     }
@@ -201,6 +219,7 @@ fn serve(
                     &[("cache-control".to_string(), "no-store".to_string())],
                     body.as_bytes(),
                     head_only,
+                    &config.security(),
                 );
             }
         }
@@ -243,6 +262,7 @@ fn serve(
         &response.headers,
         response.body.as_bytes(),
         head_only,
+        &config.security(),
     )
 }
 

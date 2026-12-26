@@ -126,6 +126,7 @@ pub fn write_response(
     headers: &[(String, String)],
     body: &[u8],
     head_only: bool,
+    policy: &SecurityPolicy,
 ) -> std::io::Result<()> {
     let mut response = Vec::with_capacity(body.len() + 512);
     response.extend_from_slice(
@@ -139,7 +140,7 @@ pub fn write_response(
     for (name, value) in headers {
         response.extend_from_slice(format!("{name}: {value}\r\n").as_bytes());
     }
-    for (name, value) in security_headers() {
+    for (name, value) in policy.headers() {
         response.extend_from_slice(format!("{name}: {value}\r\n").as_bytes());
     }
     response.extend_from_slice(b"Connection: close\r\n\r\n");
@@ -150,20 +151,51 @@ pub fn write_response(
     stream.flush()
 }
 
-/// Headers sent on every response, matching the reference baseline.
-#[must_use]
-pub fn security_headers() -> [(&'static str, &'static str); 6] {
-    [
-        ("X-Frame-Options", "SAMEORIGIN"),
-        ("X-Content-Type-Options", "nosniff"),
-        ("Referrer-Policy", "strict-origin-when-cross-origin"),
-        ("Permissions-Policy", "camera=(), microphone=()"),
-        ("Cross-Origin-Opener-Policy", "same-origin"),
-        (
-            "Content-Security-Policy",
-            "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors 'self'; base-uri 'self'; form-action 'self'",
-        ),
-    ]
+/// Framing and hardening policy applied to every response.
+///
+/// The default matches the reference baseline: not framable by anyone else.
+/// A remote preview (or any other embedding shell) is a different origin, so
+/// it needs an explicit allow-list; when one is configured `X-Frame-Options`
+/// is omitted, because that header cannot express a list and would override
+/// the CSP allow-list in older browsers.
+#[derive(Debug, Clone, Default)]
+pub struct SecurityPolicy {
+    /// Space-separated CSP source list for `frame-ancestors`, e.g.
+    /// `https://*.e2b.app`. `None` keeps `'self'` + `X-Frame-Options`.
+    pub frame_ancestors: Option<String>,
+}
+
+impl SecurityPolicy {
+    /// Headers sent on every response.
+    #[must_use]
+    pub fn headers(&self) -> Vec<(String, String)> {
+        let base = [
+            ("X-Content-Type-Options", "nosniff"),
+            ("Referrer-Policy", "strict-origin-when-cross-origin"),
+            ("Permissions-Policy", "camera=(), microphone=()"),
+            ("Cross-Origin-Opener-Policy", "same-origin"),
+        ];
+        let mut headers: Vec<(String, String)> = base
+            .iter()
+            .map(|(name, value)| ((*name).to_string(), (*value).to_string()))
+            .collect();
+        let allowed = self
+            .frame_ancestors
+            .as_deref()
+            .map(str::trim)
+            .filter(|list| !list.is_empty());
+        let frame_ancestors = allowed.unwrap_or("'self'");
+        if allowed.is_none() {
+            headers.push(("X-Frame-Options".to_string(), "SAMEORIGIN".to_string()));
+        }
+        headers.push((
+            "Content-Security-Policy".to_string(),
+            format!(
+                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors {frame_ancestors}; base-uri 'self'; form-action 'self'"
+            ),
+        ));
+        headers
+    }
 }
 
 fn reason(status: u16) -> &'static str {
@@ -264,6 +296,44 @@ pub fn safe_relative_path(path: &str) -> Option<String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn framing_defaults_to_same_origin() {
+        let headers = SecurityPolicy::default().headers();
+        let names: Vec<&str> = headers.iter().map(|(name, _)| name.as_str()).collect();
+        assert!(names.contains(&"X-Frame-Options"));
+        let csp = headers
+            .iter()
+            .find(|(name, _)| name == "Content-Security-Policy")
+            .map(|(_, value)| value.as_str())
+            .unwrap();
+        assert!(csp.contains("frame-ancestors 'self'"));
+    }
+
+    #[test]
+    fn framing_allow_list_drops_x_frame_options() {
+        let policy = SecurityPolicy {
+            frame_ancestors: Some("https://*.e2b.app".to_string()),
+        };
+        let headers = policy.headers();
+        assert!(!headers.iter().any(|(name, _)| name == "X-Frame-Options"));
+        let csp = headers
+            .iter()
+            .find(|(name, _)| name == "Content-Security-Policy")
+            .map(|(_, value)| value.as_str())
+            .unwrap();
+        assert!(csp.contains("frame-ancestors https://*.e2b.app"));
+        assert!(!csp.contains("frame-ancestors 'self'"));
+    }
+
+    #[test]
+    fn blank_allow_list_falls_back_to_strict() {
+        let policy = SecurityPolicy {
+            frame_ancestors: Some("   ".to_string()),
+        };
+        let headers = policy.headers();
+        assert!(headers.iter().any(|(name, _)| name == "X-Frame-Options"));
+    }
 
     #[test]
     fn decodes_form_values() {
