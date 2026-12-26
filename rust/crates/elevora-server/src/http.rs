@@ -162,6 +162,8 @@ pub fn write_response(
 pub struct SecurityPolicy {
     /// Space-separated CSP source list for `frame-ancestors`, e.g.
     /// `https://*.e2b.app`. `None` keeps `'self'` + `X-Frame-Options`.
+    /// The special value `*` drops the directive entirely so any shell can
+    /// embed the site — preview environments only.
     pub frame_ancestors: Option<String>,
 }
 
@@ -184,14 +186,23 @@ impl SecurityPolicy {
             .as_deref()
             .map(str::trim)
             .filter(|list| !list.is_empty());
-        let frame_ancestors = allowed.unwrap_or("'self'");
-        if allowed.is_none() {
+        // `*` is the "any embedding shell" escape hatch: no directive, no XFO.
+        let framed_by = match allowed {
+            Some("*") => None,
+            Some(list) => Some(list),
+            None => Some("'self'"),
+        };
+        if framed_by == Some("'self'") {
             headers.push(("X-Frame-Options".to_string(), "SAMEORIGIN".to_string()));
         }
+        let frame_ancestors = match framed_by {
+            Some(list) => format!("; frame-ancestors {list}"),
+            None => String::new(),
+        };
         headers.push((
             "Content-Security-Policy".to_string(),
             format!(
-                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'; frame-ancestors {frame_ancestors}; base-uri 'self'; form-action 'self'"
+                "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; font-src 'self'; connect-src 'self'{frame_ancestors}; base-uri 'self'; form-action 'self'"
             ),
         ));
         headers
@@ -324,6 +335,23 @@ mod tests {
             .unwrap();
         assert!(csp.contains("frame-ancestors https://*.e2b.app"));
         assert!(!csp.contains("frame-ancestors 'self'"));
+    }
+
+    #[test]
+    fn star_disables_framing_restrictions() {
+        let policy = SecurityPolicy {
+            frame_ancestors: Some("*".to_string()),
+        };
+        let headers = policy.headers();
+        assert!(!headers.iter().any(|(name, _)| name == "X-Frame-Options"));
+        let csp = headers
+            .iter()
+            .find(|(name, _)| name == "Content-Security-Policy")
+            .map(|(_, value)| value.as_str())
+            .unwrap();
+        assert!(!csp.contains("frame-ancestors"));
+        assert!(csp.contains("default-src 'self'"));
+        assert!(csp.contains("script-src 'self'"));
     }
 
     #[test]

@@ -95,14 +95,21 @@ iframe on another origin, which `SAMEORIGIN` forbids, so the allow-list is
 configurable:
 
 ```bash
-ELEVORA_FRAME_ANCESTORS="https://*.e2b.app" ./elevora-server
+ELEVORA_FRAME_ANCESTORS="https://*.preview.example" ./elevora-server
+ELEVORA_FRAME_ANCESTORS="*" ./elevora-server        # any embedding shell
 ```
 
-When that variable is set the CSP becomes
-`frame-ancestors https://*.e2b.app` and `X-Frame-Options` is **omitted** —
-the header cannot express a list and would otherwise override the CSP in older
-browsers. Blank values fall back to the strict default. Never set it in
-production to anything broader than the actual embedding shell.
+| Value | `X-Frame-Options` | `frame-ancestors` |
+| --- | --- | --- |
+| unset / blank | `SAMEORIGIN` | `'self'` |
+| origin list | omitted | the list |
+| `*` | omitted | directive removed entirely |
+
+`X-Frame-Options` is omitted whenever a list or `*` is used: it cannot express
+a list and would override the CSP in older browsers. A preview shell is usually
+not the app’s own origin — and the parent document may be a different host again
+— which is why `*` exists for disposable previews. Blank values fall back to the
+strict default, and the production deployment must leave this unset.
 
 ### Authorisation rules
 

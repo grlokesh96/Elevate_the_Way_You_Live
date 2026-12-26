@@ -52,9 +52,10 @@ images in `public/`, which are read-only in both.
   users.
 - No credentials are read from or written to the repository. `DATABASE_URL` is
   only inspected to report `configured`/`unavailable`; it is never logged.
-- `ELEVORA_FRAME_ANCESTORS` relaxes clickjacking protection for preview shells.
-  Leave it unset outside a preview environment; unset means
-  `X-Frame-Options: SAMEORIGIN` plus `frame-ancestors 'self'`.
+- `ELEVORA_FRAME_ANCESTORS` relaxes clickjacking protection for preview shells:
+  an origin list, or `*` for any shell. Leave it unset outside a preview
+  environment; unset means `X-Frame-Options: SAMEORIGIN` plus
+  `frame-ancestors 'self'`, which is what production should run.
 - Password-reset tokens are printed to the server log and stored hashed with an
   expiry. Nothing is emailed.
 
