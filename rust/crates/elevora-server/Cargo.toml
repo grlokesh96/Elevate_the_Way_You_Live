@@ -1,0 +1,19 @@
+[package]
+name = "elevora-server"
+description = "Axum-shaped HTTP server, router and handlers for Elevora."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "elevora-server"
+path = "src/main.rs"
+
+[dependencies]
+elevora-core = { path = "../elevora-core" }
+elevora-web = { path = "../elevora-web" }
+
+[lints]
+workspace = true

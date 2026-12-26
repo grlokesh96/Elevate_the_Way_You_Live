@@ -1,0 +1,19 @@
+[package]
+name = "elevora-web"
+description = "Server-rendered Elevora pages and the WebAssembly guest/dashboard client."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+
+[lib]
+name = "elevora_web"
+path = "src/lib.rs"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+elevora-core = { path = "../elevora-core" }
+
+[lints]
+workspace = true

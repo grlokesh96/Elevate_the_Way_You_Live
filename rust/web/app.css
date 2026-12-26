@@ -1,0 +1,217 @@
+/*
+ * Elevora stylesheet — single authoritative design source for the Rust app.
+ *
+ * Tailwind 4 is compiled locally by `node rust/web/build-css.mjs`, which scans
+ * the Rust templates for class candidates. The brand tokens, keyframes and
+ * element rules mirror `src/app/globals.css` so the Rust build keeps the same
+ * visual identity without shipping a React runtime.
+ */
+
+@import "tailwindcss" source(none);
+
+@source "../crates/elevora-web/src/**/*.rs";
+
+@theme {
+  --color-midnight: #0b0b0b;
+  --color-charcoal: #171717;
+  --color-champagne: #c8a96b;
+  --color-ivory: #f8f5ef;
+  --color-stone: #a6a29b;
+  --color-white: #ffffff;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/fonts/cormorant-garamond-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/fonts/cormorant-garamond-600.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/static/fonts/inter-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/static/fonts/inter-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/static/fonts/inter-600.woff2") format("woff2");
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+html:has(#mobile-navigation),
+body:has(#mobile-navigation) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+main section[id].scroll-mt-20 {
+  scroll-margin-top: 0;
+}
+
+main section[id].scroll-mt-36 {
+  scroll-margin-top: 4rem;
+}
+
+body {
+  background: var(--color-ivory);
+  color: var(--color-midnight);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-champagne);
+  color: var(--color-midnight);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-champagne);
+  outline-offset: 3px;
+}
+
+@keyframes elevora-rise {
+  from {
+    opacity: 0;
+    transform: translateY(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes elevora-loading {
+  0% {
+    transform: translateX(-100%);
+  }
+  55% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes elevora-scroll {
+  0% {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(300%);
+    opacity: 0;
+  }
+}
+
+@keyframes elevora-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.elevora-loading-line {
+  animation: elevora-loading 1.7s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+.elevora-scroll-dot {
+  animation: elevora-scroll 2.2s ease-in-out infinite;
+}
+
+.animate-elevora-rise {
+  animation: elevora-rise 1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-elevora-rise-late {
+  animation: elevora-rise 1s 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Plan rooms: keyboard focus paints the same gold outline as pointer hover. */
+g[role="button"]:focus {
+  outline: none;
+}
+
+g[role="button"]:focus > rect:first-of-type,
+g[role="button"]:hover > rect:first-of-type {
+  stroke: #c8a96b !important;
+  stroke-width: 0.6 !important;
+}
+
+[data-unit-select][aria-pressed="true"] {
+  border-left-color: var(--color-champagne);
+}
+
+/* Optional 3D canvases keep vertical page scrolling on touch devices. */
+[data-explorer-scene] canvas,
+[data-tour-scene] canvas,
+[data-property-3d] canvas {
+  touch-action: pan-y pinch-zoom !important;
+}
+
+/* Long action labels must not widen compact grids. */
+:is(#project-3d, #developments, #contact, [aria-label="Elevora cinematic introduction"]) :is(a, button).whitespace-nowrap {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header,
+  footer,
+  [data-compare-tray] {
+    display: none !important;
+  }
+
+  [data-plan-svg] {
+    break-inside: avoid;
+  }
+}

@@ -1,0 +1,530 @@
+{
+  "counts": {
+    "listings": 15,
+    "projects": 16,
+    "towers": 3,
+    "floors": 5,
+    "units": 9,
+    "rooms": 46,
+    "inventoryUnits": 240,
+    "listingDetails": 15,
+    "floorPlans": 6,
+    "seedRecords": 94
+  },
+  "queries": [
+    {
+      "query": "",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "featured",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "",
+      "url": "/properties",
+      "resultIds": [
+        "listing-aurum-sky-1204",
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-meridian-302-kokapet",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-atelier-offices-801-hitec-city",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-verde-villa-03-narsingi",
+        "listing-eden-gardens-plot-18-shamirpet",
+        "listing-arbor-plot-04-mokila",
+        "listing-commerce-court-12-gachibowli",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-madhapur-mews-05",
+        "listing-manikonda-studio-loft-08"
+      ],
+      "pageIds": [
+        "listing-aurum-sky-1204",
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-meridian-302-kokapet",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-atelier-offices-801-hitec-city"
+      ],
+      "totalPages": 3,
+      "currentPage": 1
+    },
+    {
+      "query": "q=gachibowli",
+      "filters": {
+        "query": "gachibowli",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "featured",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "q=gachibowli",
+      "url": "/properties?q=gachibowli",
+      "resultIds": [
+        "listing-aurum-sky-1204",
+        "listing-commerce-court-12-gachibowli"
+      ],
+      "pageIds": [
+        "listing-aurum-sky-1204",
+        "listing-commerce-court-12-gachibowli"
+      ],
+      "totalPages": 1,
+      "currentPage": 1
+    },
+    {
+      "query": "location=Kokapet",
+      "filters": {
+        "query": "",
+        "location": "Kokapet",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "featured",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "location=Kokapet",
+      "url": "/properties?location=Kokapet",
+      "resultIds": [
+        "listing-meridian-302-kokapet"
+      ],
+      "pageIds": [
+        "listing-meridian-302-kokapet"
+      ],
+      "totalPages": 1,
+      "currentPage": 1
+    },
+    {
+      "query": "type=premium-villa",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "premium-villa",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "featured",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "type=premium-villa",
+      "url": "/properties?type=premium-villa",
+      "resultIds": [
+        "listing-courtyard-villa-07",
+        "listing-verde-villa-03-narsingi"
+      ],
+      "pageIds": [
+        "listing-courtyard-villa-07",
+        "listing-verde-villa-03-narsingi"
+      ],
+      "totalPages": 1,
+      "currentPage": 1
+    },
+    {
+      "query": "beds=3&sort=price-asc",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "3",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "price-asc",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "beds=3&sort=price-asc",
+      "url": "/properties?beds=3&sort=price-asc",
+      "resultIds": [
+        "listing-meridian-302-kokapet",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-aurum-sky-1204",
+        "listing-madhapur-mews-05",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-verde-villa-03-narsingi",
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-skyline-penthouse-02-financial-district"
+      ],
+      "pageIds": [
+        "listing-meridian-302-kokapet",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-aurum-sky-1204",
+        "listing-madhapur-mews-05",
+        "listing-cypress-enclave-06-gandipet"
+      ],
+      "totalPages": 2,
+      "currentPage": 1
+    },
+    {
+      "query": "min=20000000&max=60000000&sort=price-desc",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "20000000",
+        "maxPrice": "60000000",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "price-desc",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "min=20000000&max=60000000&sort=price-desc",
+      "url": "/properties?min=20000000&max=60000000&sort=price-desc",
+      "resultIds": [
+        "listing-verde-villa-03-narsingi",
+        "listing-atelier-offices-801-hitec-city",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-commerce-court-12-gachibowli",
+        "listing-madhapur-mews-05",
+        "listing-aurum-sky-1204",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-mews-rowhouse-11-tellapur"
+      ],
+      "pageIds": [
+        "listing-verde-villa-03-narsingi",
+        "listing-atelier-offices-801-hitec-city",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-commerce-court-12-gachibowli",
+        "listing-madhapur-mews-05",
+        "listing-aurum-sky-1204"
+      ],
+      "totalPages": 2,
+      "currentPage": 1
+    },
+    {
+      "query": "amenities=swimming-pool,parking&sort=area-desc",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [
+          "swimming-pool",
+          "parking"
+        ],
+        "sort": "area-desc",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "amenities=swimming-pool%2Cparking&sort=area-desc",
+      "url": "/properties?amenities=swimming-pool%2Cparking&sort=area-desc",
+      "resultIds": [
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-ivory-crest-ph01",
+        "listing-courtyard-villa-07",
+        "listing-verde-villa-03-narsingi",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-aurum-sky-1204",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-meridian-302-kokapet"
+      ],
+      "pageIds": [
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-ivory-crest-ph01",
+        "listing-courtyard-villa-07",
+        "listing-verde-villa-03-narsingi",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-mews-rowhouse-11-tellapur"
+      ],
+      "totalPages": 2,
+      "currentPage": 1
+    },
+    {
+      "query": "possession=ready&view=list",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "ready",
+        "amenities": [],
+        "sort": "featured",
+        "page": 1,
+        "view": "list"
+      },
+      "serialized": "possession=ready&view=list",
+      "url": "/properties?possession=ready&view=list",
+      "resultIds": [
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-verde-villa-03-narsingi",
+        "listing-commerce-court-12-gachibowli",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-madhapur-mews-05",
+        "listing-manikonda-studio-loft-08"
+      ],
+      "pageIds": [
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-verde-villa-03-narsingi",
+        "listing-commerce-court-12-gachibowli",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-cypress-enclave-06-gandipet"
+      ],
+      "totalPages": 2,
+      "currentPage": 1
+    },
+    {
+      "query": "status=under-construction&page=2",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "under-construction",
+        "possession": "any",
+        "amenities": [],
+        "sort": "featured",
+        "page": 2,
+        "view": "grid"
+      },
+      "serialized": "status=under-construction&page=2",
+      "url": "/properties?status=under-construction&page=2",
+      "resultIds": [
+        "listing-aurum-sky-1204",
+        "listing-meridian-302-kokapet",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-atelier-offices-801-hitec-city",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-arbor-plot-04-mokila"
+      ],
+      "pageIds": [
+        "listing-aurum-sky-1204",
+        "listing-meridian-302-kokapet",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-atelier-offices-801-hitec-city",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-arbor-plot-04-mokila"
+      ],
+      "totalPages": 1,
+      "currentPage": 1
+    },
+    {
+      "query": "q=penthouse&page=3&view=map",
+      "filters": {
+        "query": "penthouse",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "featured",
+        "page": 3,
+        "view": "map"
+      },
+      "serialized": "q=penthouse&page=3&view=map",
+      "url": "/properties?q=penthouse&page=3&view=map",
+      "resultIds": [
+        "listing-ivory-crest-ph01",
+        "listing-skyline-penthouse-02-financial-district"
+      ],
+      "pageIds": [
+        "listing-ivory-crest-ph01",
+        "listing-skyline-penthouse-02-financial-district"
+      ],
+      "totalPages": 1,
+      "currentPage": 1
+    },
+    {
+      "query": "minArea=x&beds=any&location=all",
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [],
+        "sort": "featured",
+        "page": 1,
+        "view": "grid"
+      },
+      "serialized": "",
+      "url": "/properties",
+      "resultIds": [
+        "listing-aurum-sky-1204",
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-meridian-302-kokapet",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-atelier-offices-801-hitec-city",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-verde-villa-03-narsingi",
+        "listing-eden-gardens-plot-18-shamirpet",
+        "listing-arbor-plot-04-mokila",
+        "listing-commerce-court-12-gachibowli",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-madhapur-mews-05",
+        "listing-manikonda-studio-loft-08"
+      ],
+      "pageIds": [
+        "listing-aurum-sky-1204",
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-meridian-302-kokapet",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-atelier-offices-801-hitec-city"
+      ],
+      "totalPages": 3,
+      "currentPage": 1
+    }
+  ],
+  "filters": [
+    {
+      "filters": {
+        "query": "gachibowli",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": []
+      },
+      "ids": [
+        "listing-aurum-sky-1204",
+        "listing-commerce-court-12-gachibowli"
+      ]
+    },
+    {
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "20000000",
+        "maxPrice": "60000000",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": []
+      },
+      "ids": [
+        "listing-aurum-sky-1204",
+        "listing-verde-villa-03-narsingi",
+        "listing-atelier-offices-801-hitec-city",
+        "listing-commerce-court-12-gachibowli",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-madhapur-mews-05"
+      ]
+    },
+    {
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "3",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": []
+      },
+      "ids": [
+        "listing-aurum-sky-1204",
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-meridian-302-kokapet",
+        "listing-verde-villa-03-narsingi",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-landmark-heights-1602-kondapur",
+        "listing-madhapur-mews-05"
+      ]
+    },
+    {
+      "filters": {
+        "query": "",
+        "location": "all",
+        "category": "all",
+        "minPrice": "",
+        "maxPrice": "",
+        "bedrooms": "any",
+        "minArea": "",
+        "status": "all",
+        "possession": "any",
+        "amenities": [
+          "swimming-pool",
+          "parking"
+        ]
+      },
+      "ids": [
+        "listing-aurum-sky-1204",
+        "listing-courtyard-villa-07",
+        "listing-ivory-crest-ph01",
+        "listing-meridian-302-kokapet",
+        "listing-verde-villa-03-narsingi",
+        "listing-skyline-penthouse-02-financial-district",
+        "listing-mews-rowhouse-11-tellapur",
+        "listing-cypress-enclave-06-gandipet",
+        "listing-landmark-heights-1602-kondapur"
+      ]
+    }
+  ]
+}

@@ -556,6 +556,46 @@ Drizzle ORM and PostgreSQL remain available only for the healthcheck.
 - Pause controls for 3D animation and a no-WebGL static fallback
 - No paid services, external model dependencies or remote image hotlinks
 
+## Rust rebuild
+
+`rust/` holds a full, independently runnable rebuild of this site as a single
+Rust binary — server-rendered pages, the JSON APIs, the guest tools, auth, the
+dashboard and the admin console — plus a hand-written browser bundle and an
+optional WebGL scene bundle. It is additive: the Next.js app above is untouched
+and can run side by side on another port.
+
+```bash
+cd rust
+cargo test --offline                 # 81 tests (core 62, web 14, server 4, wasm 1)
+cargo run --release -p elevora-server
+# http://localhost:3000   (PORT, ELEVORA_ENV, ELEVORA_DATA_DIR, ELEVORA_LOG)
+```
+
+Regenerate committed assets after editing their sources:
+
+```bash
+cd rust
+node web/build-css.mjs               # web/app.css -> static/elevora.css
+node web/build-js.mjs                # web/three-d.ts -> static/elevora-3d.js
+bash build-wasm.sh                   # wasm + css + js in one go
+```
+
+Documentation for the rebuild:
+
+| Document | Contents |
+| --- | --- |
+| `docs/rust/architecture.md` | stack, dependency policy, request lifecycle, data planes, widget contracts |
+| `docs/rust/parity.md` | feature-by-feature parity matrix, intentional deltas, gaps |
+| `docs/rust/testing.md` | gates, route sweep, authenticated flows, what is untested |
+| `docs/rust/benchmarks.md` | measured startup, memory, latency and payload against the reference |
+| `docs/rust/rollback.md` | how to revert, data locations, risks |
+
+Measured on this repository: p95 **0.8 ms** vs 4.7 ms per page render, RSS
+**1.3 MB** vs 148 MB, JS+CSS per page **104 KB** vs 2.4 MB, and the 3D bundle
+(146 KB gzipped) loads only when a visitor opts in. PostgreSQL/Supabase is not
+wired in the rebuild — the schema migrations are kept as the production
+contract and the demo runs on a local JSON store.
+
 ## Licence and asset provenance
 
 See [ASSET-LICENSES.md](./ASSET-LICENSES.md) for the complete register of

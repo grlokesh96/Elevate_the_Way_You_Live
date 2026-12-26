@@ -1,0 +1,25 @@
+{
+  "source": "TypeScript reference (e1b236a3dc47)",
+  "generatedAt": "2026-12-26T00:00:00.000Z",
+  "counts": {
+    "listings": 15,
+    "projects": 16,
+    "towers": 3,
+    "floors": 5,
+    "units": 9,
+    "rooms": 46,
+    "inventoryUnits": 240,
+    "listingDetails": 15,
+    "floorPlans": 6,
+    "seedRecords": 94
+  },
+  "checksums": {
+    "catalog": "ea750a644b6325dc1744b685549b167ec08e4bea5111061d83cefdad1c24f7f4",
+    "inventory": "1661c92168f9ece7965b5c1dcf2c8bae4a79d02d181027bc520ec424f1b443d8",
+    "inventoryRooms": "b5dc2793d27f9efe8fdbd08b3523b0928e5466988f701b1a5c7ecf796f4d0800",
+    "emi": "d4db9c5a2a62ad0bf167c66771b185348240ef41becbd3f70dbbf582d82879b0",
+    "search": "3542648a8f986bd83401a5c037644f6ade95d4d99686395cad6d59c6a671ba4c",
+    "explorer": "1a95717e30e4cc9aaf14d32add3f0216b61829edeef01f699e064b40f09ed1fd",
+    "booking": "e266018161607373a7c86ccd7c67909d7754f43201265a4230a50a617f3f53dc"
+  }
+}

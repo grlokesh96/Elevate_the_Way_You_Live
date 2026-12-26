@@ -22,3 +22,6 @@ coverage/
 
 # Platform
 .vercel/
+# Rust rebuild: build output and local demo data
+rust/target/
+.elevora-data/
