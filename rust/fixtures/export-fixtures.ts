@@ -20,6 +20,7 @@ import {
 } from "@/data/inventory";
 import { getListingDetail } from "@/data/listing-details";
 import { floorPlanLayouts } from "@/data/floor-plans";
+import type { DimensionedRoom } from "@/types/floor-plan";
 import {
   AMENITY_SHOWCASE,
   CATEGORY_COLORS,
@@ -97,9 +98,9 @@ import { filterListings } from "@/lib/property-search";
 
 export const FIXTURE_DIR = dirname(new URL(import.meta.url).pathname);
 
-function assertDefined(label: string, value: unknown) {
-  if (value === undefined) {
-    throw new Error(`fixture field ${label} is undefined — check the import source`);
+function assertDefined<T>(label: string, value: T | undefined | null): T {
+  if (value === undefined || value === null) {
+    throw new Error(`fixture field ${label} is missing — check the import source`);
   }
   return value;
 }
@@ -186,7 +187,7 @@ const catalog = {
         floorPlanLayouts.map((plan) => [
           plan.id,
           Object.fromEntries(
-            assertDefined(`tourConnections:${plan.id}`, plan.rooms).map((room) => [
+            assertDefined(`tourConnections:${plan.id}`, plan.rooms).map((room: DimensionedRoom) => [
               room.id,
               assertDefined(
                 `tourConnections:${plan.id}:${room.id}`,
