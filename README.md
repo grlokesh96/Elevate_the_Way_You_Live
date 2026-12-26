@@ -566,7 +566,7 @@ and can run side by side on another port.
 
 ```bash
 cd rust
-cargo test --offline                 # 81 tests (core 62, web 14, server 4, wasm 1)
+cargo test --offline                 # 87 tests (core 63, web 15, server 8, wasm 1)
 cargo run --release -p elevora-server
 # http://localhost:3000   (PORT, ELEVORA_ENV, ELEVORA_DATA_DIR, ELEVORA_LOG,
 #                          ELEVORA_FRAME_ANCESTORS — see docs/rust/architecture.md)
@@ -596,6 +596,224 @@ Measured on this repository: p95 **0.8 ms** vs 4.7 ms per page render, RSS
 (146 KB gzipped) loads only when a visitor opts in. PostgreSQL/Supabase is not
 wired in the rebuild — the schema migrations are kept as the production
 contract and the demo runs on a local JSON store.
+
+## Deploying the Rust build
+
+The rebuild is one static-ish binary plus two asset directories and a writable
+data directory. It has **no runtime dependencies** (no Node, no Python, no
+database, no crates to fetch), so a build machine needs only a Rust toolchain.
+
+### 1. Build
+
+```bash
+cargo --version                 # 1.88 or newer (edition 2024)
+cd rust
+cargo build --release -p elevora-server
+ls -l target/release/elevora-server      # ~1.7 MB, stripped
+```
+
+`cargo build` works offline: the workspace has zero third-party crates. The
+WASM module, CSS and JS bundles are committed, so the server host never needs
+`node` or the `wasm32-unknown-unknown` target. Regenerate them only if you edit
+`rust/web/*` (see `bash build-wasm.sh`).
+
+### 2. Ship this layout
+
+```
+/opt/elevora/
+  elevora-server                     # the release binary
+  public/                            # cp -r public/               (images, brochures, floor plans)
+  static/                            # cp -r rust/crates/elevora-web/static/   (css, js, wasm, fonts, icon)
+  data/                              # ELEVORA_DATA_DIR — writable, survives deploys
+```
+
+The catalogue (15 listings, 16 projects, 240 units, 6 plans, 94 seed records) is
+compiled into the binary; only images, fonts, CSS/JS and the WASM module are read
+from disk. Verified from a clean directory: `binary + public/ + static/ + data/`,
+started with `cd /opt/elevora && ./elevora-server`, serves every page and asset.
+
+Resolution rules when a path is not set explicitly:
+
+1. `ELEVORA_ROOT` wins; otherwise the compile-time checkout path if it still has
+   a `public/` directory, otherwise the current working directory.
+2. Static assets come from `$ELEVORA_ROOT/rust/crates/elevora-web/static` in a
+   checkout, or `$ELEVORA_ROOT/static` in the shipped layout.
+3. Both roots are canonicalised at startup (the traversal guard compares
+   canonical paths, and `../` requests return 404).
+
+### 3. Configure
+
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `3000` | Listen port, always bound to `0.0.0.0`. |
+| `ELEVORA_ENV` | `production` | Label shown in `/api/health` and logs. |
+| `ELEVORA_ROOT` | see above | Base for `public/`, `static/`, data. |
+| `ELEVORA_PUBLIC_DIR` | `$ROOT/public` | Override the image/brochure root. |
+| `ELEVORA_STATIC_DIR` | `$ROOT/static` | Override the css/js/wasm/fonts root. |
+| `ELEVORA_DATA_DIR` | `$ROOT/.elevora-data` | JSON store, session secret, demo data. |
+| `ELEVORA_SESSION_SECRET` | generated | Signs session cookies; 32+ random chars for multi-instance or secret-managed setups. |
+| `ELEVORA_FRAME_ANCESTORS` | unset (strict) | `SAMEORIGIN` + `frame-ancestors 'self'` by default; an origin list, or `*` **only** for disposable previews. |
+| `ELEVORA_LOG` | unset | Set to any value to print per-request timings. |
+| `DATABASE_URL` | unset | Only inspected to report `configured`/`unavailable`; no connection is opened. |
+
+The session secret is generated once into `$ELEVORA_DATA_DIR/session-secret`
+(mode `0600`) if you do not set one, so logins survive restarts without extra
+configuration. Deleting that file logs everyone out. Cookies are signed
+(`HttpOnly`, `Secure`, `SameSite=strict`, 7 days) and verified before the store
+is consulted, so an edited or unsigned cookie is treated as “no session”.
+
+### 4. Run it under systemd
+
+```ini
+# /etc/systemd/system/elevora.service
+[Unit]
+Description=Elevora (Rust rebuild)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=elevora
+Group=elevora
+WorkingDirectory=/opt/elevora
+Environment=PORT=3000
+Environment=ELEVORA_ENV=production
+Environment=ELEVORA_DATA_DIR=/opt/elevora/data
+Environment=ELEVORA_SESSION_SECRET=change-me-to-32-random-characters
+ExecStart=/opt/elevora/elevora-server
+Restart=on-failure
+RestartSec=2
+
+# Hardening: the process only needs to read its assets and write its data dir.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/elevora/data
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+
+[Install]
+WantedBy=multi-user.target
+```
+
+```bash
+sudo useradd --system --home /opt/elevora --shell /usr/sbin/nologin elevora
+sudo chown -R elevora:elevora /opt/elevora
+sudo systemctl enable --now elevora
+sudo systemctl status elevora
+```
+
+### 5. Terminate TLS in front of it
+
+The binary speaks HTTP/1.1 only (one request per connection, `Connection:
+close`) and does **not** do TLS. Cookies are marked `Secure`, so serve it over
+HTTPS — on plain HTTP the browser will not send the session cookie back.
+
+Caddy (automatic certificates, gzip/zstd):
+
+```caddyfile
+elevora.example.com {
+    encode zstd gzip
+    reverse_proxy 127.0.0.1:3000
+}
+```
+
+nginx:
+
+```nginx
+server {
+    listen 443 ssl http2;
+    server_name elevora.example.com;
+    # ssl_certificate / ssl_certificate_key ...
+
+    gzip on;
+    gzip_types text/css application/javascript application/wasm image/svg+xml application/json;
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+}
+```
+
+Compression matters: CSS is 70 KB raw → 10 KB gzipped, the interaction bundle is
+34 KB → 8 KB, and the lazy 3D bundle is 585 KB → 146 KB. `/static/*` responses
+already carry `Cache-Control: public, max-age=31536000, immutable`.
+
+Do **not** set `ELEVORA_FRAME_ANCESTORS` in production. It exists so a hosted
+preview shell can embed the app; leaving it unset keeps clickjacking protection
+(`X-Frame-Options: SAMEORIGIN`).
+
+### 6. Docker (optional)
+
+```dockerfile
+# syntax=docker/dockerfile:1
+FROM rust:1.88-slim AS build
+WORKDIR /src
+COPY rust ./rust
+RUN cd rust && cargo build --release --offline -p elevora-server
+
+FROM debian:bookworm-slim
+RUN useradd --system --uid 10001 --home /app elevora
+WORKDIR /app
+COPY --from=build /src/rust/target/release/elevora-server ./elevora-server
+COPY --from=build /src/rust/crates/elevora-web/static ./static
+COPY public ./public
+RUN mkdir -p /data && chown -R elevora:elevora /app /data
+USER elevora
+ENV PORT=3000 \
+    ELEVORA_ENV=production \
+    ELEVORA_DATA_DIR=/data
+EXPOSE 3000
+VOLUME ["/data"]
+CMD ["/app/elevora-server"]
+```
+
+```bash
+docker build -t elevora-rust .
+docker run -d --name elevora -p 3000:3000 -v elevora-data:/data elevora-rust
+```
+
+Use your orchestrator’s HTTP check against `/` (200). Do not use `/api/health`
+as a readiness probe: it intentionally answers **503** while no database is
+wired, and reports `"database": "unavailable"` rather than pretending.
+
+### 7. Smoke-test a deployment
+
+```bash
+BASE=https://elevora.example.com
+curl -s -o /dev/null -w '%{http_code}\n' "$BASE/"                    # 200
+curl -s "$BASE/api/auth/session"                                     # {"ok":true,"session":null}
+curl -s -o /dev/null -w '%{http_code}\n' "$BASE/api/health"          # 503 without a database
+curl -s -o /dev/null -w '%{http_code}\n' "$BASE/static/css/elevora.css"   # 200
+curl -s -o /dev/null -w '%{http_code}\n' "$BASE/static/wasm/elevora_core.wasm"  # 200
+curl -s -o /dev/null -w '%{http_code}\n' -H 'Cookie: elevora_auth=forged' "$BASE/admin"  # 303
+```
+
+Demo accounts (password `DemoElevora!2026`): `demo.customer@elevora.example`,
+`demo.admin@elevora.example`.
+
+### 8. Operational limits (read before exposing this publicly)
+
+- **Single instance.** Demo accounts, bookings, enquiries and admin overrides
+  live in one JSON file; sessions are signed with one secret. Two replicas would
+  diverge. The file is written atomically (`tmp` + `rename`) under a mutex, so a
+  crash cannot half-write it, but there is no cross-process locking.
+- **Demo-grade auth.** Passwords are salted SHA-256 (the reference’s scheme), not
+  Argon2/bcrypt. There is no rate limiting, no email delivery, and password-reset
+  tokens are printed to the server log.
+- **No database.** The Postgres/Supabase path is not implemented; migrations stay
+  in the repository as the production contract (see `docs/rust/parity.md`). The
+  architecture document describes the intended SQLx/Leptos/Axum swap.
+- **Backups.** Copy `$ELEVORA_DATA_DIR` (one JSON file + the session secret).
+  Losing the secret only invalidates sessions; losing the JSON loses demo data.
 
 ## Licence and asset provenance
 

@@ -7,6 +7,9 @@ use elevora_core::query::Query;
 use elevora_core::store::Overlay;
 
 /// Everything a page needs from the server, without touching globals.
+/// Stand-in secret for `Ctx::bare` (unit tests and previews only).
+pub const TEST_SESSION_SECRET: &str = "elevora-test-session-secret";
+
 pub struct Ctx<'a> {
     pub path: String,
     pub raw_query: String,
@@ -19,6 +22,8 @@ pub struct Ctx<'a> {
     /// Account comparison ids (capped at four).
     pub compare: &'a [String],
     pub nonce: String,
+    /// Secret used to sign session cookies. Never rendered.
+    pub session_secret: &'a str,
 }
 
 impl<'a> Ctx<'a> {
@@ -41,6 +46,7 @@ impl<'a> Ctx<'a> {
             wishlist: &[],
             compare: &[],
             nonce: nonce.into(),
+            session_secret: TEST_SESSION_SECRET,
         }
     }
 

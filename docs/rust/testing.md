@@ -9,14 +9,14 @@ commands shown; nothing here depends on a network or a database.
 cd rust
 cargo fmt --all --check                 # clean
 cargo clippy --offline --all-targets    # 0 warnings
-cargo test  --offline                   # 81 passed, 0 failed
+cargo test  --offline                   # 87 passed, 0 failed
 ```
 
 | Suite | Tests | What it pins down |
 | --- | --- | --- |
-| `elevora-core` | 62 | JSON round-trip/escaping, INR + crore formatting, IST time and slot grid, booking capacity/Sundays/duplicates, password hashing + reset tokens, EMI math + schedule, inventory pricing + id hashing, explorer selection, search/filter/sort/pagination, guest caps and claims, store persistence and admin overrides, fixtures |
-| `elevora-web` | 14 | HTML escaping, URL/query helpers, schematic map geometry, router (10): status codes, auth gates, 403 for customer admin POST, `next=` safety |
-| `elevora-server` | 4 | request-line/header parsing, 256 KiB body cap, `Content-Length` mismatch, form decoding (`+`, `%20`, repeated keys) |
+| `elevora-core` | 63 | JSON round-trip/escaping, INR + crore formatting, IST time and slot grid, booking capacity/Sundays/duplicates, password hashing + reset tokens, EMI math + schedule, inventory pricing + id hashing, explorer selection, search/filter/sort/pagination, guest caps and claims, store persistence and admin overrides, fixtures |
+| `elevora-web` | 15 | HTML escaping, URL/query helpers, schematic map geometry, router (11): status codes, auth gates, 403 for customer admin POST, `next=` safety, forged/unsigned session cookies rejected |
+| `elevora-server` | 8 | request-line/header parsing, 256 KiB body cap, `Content-Length` mismatch, form decoding (`+`, `%20`, repeated keys), framing policy (strict / allow-list / `*` / blank fallback) |
 | `elevora-wasm` | 1 | exported scalars match the server functions (`emi_monthly`, `down_payment`, `loan_amount`, `inventory_price`) |
 
 Fixture determinism: `rust/fixtures/manifest.json` pins SHA-256 of all 15
@@ -54,6 +54,7 @@ Static: `/static/css/elevora.css` 70,070 `text/css` · `/static/js/elevora.js`
 | Login | `POST /login` (demo customer, `next=/dashboard`) | 303 → `/dashboard`, `set-cookie: elevora_auth=…; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=strict; Priority=high` + all security headers |
 | Dashboard | `GET /dashboard` with cookie | 200, account e-mail and “Upcoming visits” section rendered |
 | Admin gate | `GET /admin` as customer | 303 to `/dashboard` (customer POST to an admin route → **403**, covered by router tests) |
+| Session signing | `Cookie: elevora_auth=<unsigned or edited>` | 303 on `/dashboard` and `/admin`; genuine signed cookie → 200 |
 | Booking | `POST /schedule-visit` | 200 + `Demonstration visit ELV-B-20261226-000001 saved`; booking visible on the dashboard |
 | Guest transfer | `POST /api/guest/transfer` | `{"ok":true,"claimed":["collection","recently-viewed"]}`; `/wishlist` then renders the saved residence server-side |
 | EMI API | `POST /api/emi` | `{"ok":true,"storage":"guest","calculation":{…,"monthlyEmi":197812,…}}` |

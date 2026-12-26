@@ -105,14 +105,21 @@ pub struct ServerInfo {
     pub environment: String,
     pub started_at: i64,
     pub database: String,
+    /// Signs the session cookie. Never rendered, never logged.
+    pub session_secret: String,
 }
 
 /// Resolves the authenticated profile from the cookie header.
-fn resolve_session(request: &Request<'_>, store: &Store) -> (Option<Session>, Option<Profile>) {
+fn resolve_session(
+    request: &Request<'_>,
+    store: &Store,
+    session_secret: &str,
+) -> (Option<Session>, Option<Profile>) {
     let Some(raw) = cookie_value(request.cookie_header, SESSION_COOKIE) else {
         return (None, None);
     };
-    let Some(cookie) = AuthCookie::decode(&raw) else {
+    // Signature first: an unsigned or edited cookie is simply "no session".
+    let Some(cookie) = AuthCookie::decode_signed(&raw, session_secret) else {
         return (None, None);
     };
     if cookie.is_expired(now_epoch_seconds()) {
@@ -145,13 +152,13 @@ fn cookie_value(header: &str, name: &str) -> Option<String> {
     })
 }
 
-fn session_cookie(cookie: &AuthCookie) -> (String, String) {
+fn session_cookie(cookie: &AuthCookie, session_secret: &str) -> (String, String) {
     (
         "set-cookie".to_string(),
         format!(
             "{name}={value}; Path=/; Max-Age=604800; Secure; HttpOnly; SameSite=strict; Priority=high",
             name = SESSION_COOKIE,
-            value = cookie.encode()
+            value = cookie.encode_signed(session_secret)
         ),
     )
 }
@@ -225,7 +232,7 @@ fn page_data(ctx: &Ctx<'_>) -> Value {
 /// Handles one request end-to-end.
 #[must_use]
 pub fn handle(request: &Request<'_>, store: &Store, info: &ServerInfo) -> Response {
-    let (session, profile) = resolve_session(request, store);
+    let (session, profile) = resolve_session(request, store, &info.session_secret);
     let overlay = store.overlay();
     let wishlist = session
         .as_ref()
@@ -243,6 +250,7 @@ pub fn handle(request: &Request<'_>, store: &Store, info: &ServerInfo) -> Respon
         wishlist: &wishlist,
         compare: &compare,
         nonce: auth::random_token(12),
+        session_secret: &info.session_secret,
     };
 
     match (request.method, request.path) {
@@ -366,7 +374,7 @@ pub fn handle(request: &Request<'_>, store: &Store, info: &ServerInfo) -> Respon
 
         /* ------------------------------ mutations ------------------------------ */
         ("POST", "/login") => sign_in(request, store, &ctx),
-        ("POST", "/register") => register(request, store),
+        ("POST", "/register") => register(request, store, &ctx),
         ("POST", "/forgot-password") => forgot_password(request, store, &ctx),
         ("POST", "/logout") => {
             let mut response = Response::redirect("/");
@@ -479,8 +487,9 @@ pub fn handle(request: &Request<'_>, store: &Store, info: &ServerInfo) -> Respon
                     400,
                 );
             };
-            let cookie = AuthCookie::decode(&payload.to_json())
-                .or_else(|| AuthCookie::decode(payload.s("value")));
+            // Only a cookie this server signed is accepted; a client-supplied
+            // payload cannot mint one.
+            let cookie = AuthCookie::decode_signed(payload.s("value"), &info.session_secret);
             match cookie {
                 Some(cookie)
                     if !cookie.is_expired(now_epoch_seconds())
@@ -491,7 +500,9 @@ pub fn handle(request: &Request<'_>, store: &Store, info: &ServerInfo) -> Respon
                 {
                     let mut response =
                         Response::json(&Value::obj(vec![("ok", Value::Bool(true))]), 200);
-                    response.headers.push(session_cookie(&cookie));
+                    response
+                        .headers
+                        .push(session_cookie(&cookie, &info.session_secret));
                     response
                 }
                 _ => Response::json(
@@ -717,7 +728,7 @@ fn visit_page(ctx: &Ctx<'_>, store: &Store, sent: Option<&str>, error: &str) -> 
     pages::misc::schedule_visit(ctx, &view)
 }
 
-fn sign_in(request: &Request<'_>, store: &Store, _ctx: &Ctx<'_>) -> Response {
+fn sign_in(request: &Request<'_>, store: &Store, ctx: &Ctx<'_>) -> Response {
     let email = request.field("email");
     let password = request.field("password");
     let next = safe_next(&request.field("next"));
@@ -725,7 +736,9 @@ fn sign_in(request: &Request<'_>, store: &Store, _ctx: &Ctx<'_>) -> Response {
         Ok(profile) => {
             let cookie = cookie_for(&profile);
             let mut response = Response::redirect(&next);
-            response.headers.push(session_cookie(&cookie));
+            response
+                .headers
+                .push(session_cookie(&cookie, ctx.session_secret));
             response
         }
         Err(error) => {
@@ -740,7 +753,7 @@ fn sign_in(request: &Request<'_>, store: &Store, _ctx: &Ctx<'_>) -> Response {
     }
 }
 
-fn register(request: &Request<'_>, store: &Store) -> Response {
+fn register(request: &Request<'_>, store: &Store, ctx: &Ctx<'_>) -> Response {
     let password = request.field("password");
     if password != request.field("confirmPassword") {
         let mut target = String::from("/register?error=");
@@ -762,7 +775,9 @@ fn register(request: &Request<'_>, store: &Store) -> Response {
                 "/dashboard?welcome=1&next={}",
                 elevora_core::query::encode(&next)
             ));
-            response.headers.push(session_cookie(&cookie));
+            response
+                .headers
+                .push(session_cookie(&cookie, ctx.session_secret));
             response
         }
         Err(error) => {
@@ -1045,6 +1060,7 @@ mod tests {
             environment: "test".to_string(),
             started_at: now_epoch_seconds(),
             database: "unavailable".to_string(),
+            session_secret: crate::context::TEST_SESSION_SECRET.to_string(),
         }
     }
 
@@ -1209,14 +1225,20 @@ mod tests {
             ),
             ("title".to_string(), "Hacked".to_string()),
         ];
-        let customer_cookie = format!("elevora_auth={}", cookie_for(&customer).encode());
+        let customer_cookie = format!(
+            "elevora_auth={}",
+            cookie_for(&customer).encode_signed(&server.session_secret)
+        );
         request_customer.cookie_header = &customer_cookie;
         let denied = handle(&request_customer, &store, &server);
         assert_eq!(denied.status, 403);
 
         let mut request_admin = request("POST", "/admin/properties", "");
         request_admin.form = request_customer.form.clone();
-        let admin_cookie = format!("elevora_auth={}", cookie_for(&admin).encode());
+        let admin_cookie = format!(
+            "elevora_auth={}",
+            cookie_for(&admin).encode_signed(&server.session_secret)
+        );
         request_admin.cookie_header = &admin_cookie;
         let allowed = handle(&request_admin, &store, &server);
         assert_eq!(allowed.status, 303);
@@ -1227,6 +1249,42 @@ mod tests {
                     .listing_field("listing-aurum-sky-1204", "title")
                     .is_some()
         );
+    }
+
+    #[test]
+    fn forged_session_cookie_grants_nothing() {
+        let store = Store::in_memory();
+        let server = info();
+        let admin = store
+            .sign_in("demo.admin@elevora.example", &auth::demo_password())
+            .expect("admin");
+
+        // A valid payload with no signature is ignored.
+        let unsigned = format!("elevora_auth={}", cookie_for(&admin).encode());
+        let mut request_unsigned = request("GET", "/admin", "");
+        request_unsigned.cookie_header = &unsigned;
+        assert_eq!(handle(&request_unsigned, &store, &server).status, 303);
+
+        // A payload rewritten to another account but keeping the old signature
+        // is rejected, so the forged `userId` never reaches the store.
+        let signed = cookie_for(&admin).encode_signed(&server.session_secret);
+        let signature = signed.rsplit_once('.').expect("signature").1;
+        let forged_payload = AuthCookie {
+            user_id: Some("demo-customer-01".to_string()),
+            role: Some("admin".to_string()),
+            ..cookie_for(&admin)
+        }
+        .encode();
+        let forged = format!("elevora_auth={forged_payload}.{signature}");
+        let mut request_forged = request("GET", "/admin", "");
+        request_forged.cookie_header = &forged;
+        assert_eq!(handle(&request_forged, &store, &server).status, 303);
+
+        // The genuine cookie still works.
+        let genuine = format!("elevora_auth={signed}");
+        let mut request_genuine = request("GET", "/admin", "");
+        request_genuine.cookie_header = &genuine;
+        assert_eq!(handle(&request_genuine, &store, &server).status, 200);
     }
 
     #[test]
