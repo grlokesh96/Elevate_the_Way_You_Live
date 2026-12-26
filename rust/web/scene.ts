@@ -251,11 +251,24 @@ export function mount(
   window.addEventListener("elevora:explorer-reset", onReset);
   window.addEventListener("resize", onResize);
 
+  // Skips draw calls while the canvas is scrolled out of view. The RAF loop
+  // keeps its cadence so returning to the section is instant, but an offscreen
+  // scene stops touching the GPU.
+  let onScreen = true;
+  const observer = new IntersectionObserver(
+    (entries) => {
+      onScreen = entries.some((entry) => entry.isIntersecting);
+    },
+    { rootMargin: "120px" },
+  );
+  observer.observe(container);
+
   let frame = 0;
   let running = true;
   function tick() {
     if (!running) return;
     frame = requestAnimationFrame(tick);
+    if (!onScreen) return;
     controls.update();
     renderer.render(scene, camera);
   }

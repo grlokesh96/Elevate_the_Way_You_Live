@@ -24,7 +24,7 @@ interface Plan {
   rooms: Room[];
 }
 
-interface TourModel {
+export interface TourModel {
   plan: Plan;
   roomId: string;
   preferences: { wall: string; flooring: string; furniture: string; lighting: string };

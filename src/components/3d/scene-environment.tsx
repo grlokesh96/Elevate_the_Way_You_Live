@@ -1,6 +1,7 @@
 "use client";
 import { useQuality } from "./adaptive-canvas";
 import { presets } from "@/lib/render-quality";
+import { sceneRigKeys } from "@/lib/scene-keys";
 
 import {
   ContactShadows,
@@ -23,6 +24,10 @@ export function SceneEnvironment({
 }: SceneEnvironmentProps) {
   const level = useQuality();
   const quality = presets[level];
+  // Keys force a remount when the preset or the night/day rig changes, because
+  // drei's `Environment` and `ContactShadows` capture their resolution/frames in
+  // constructors. They are prefixed per slot so the two siblings stay distinct.
+  const rigKeys = sceneRigKeys(night, level);
   return (
     <>
       <color attach="background" args={[night ? "#05070d" : "#d8b58a"]} />
@@ -91,7 +96,7 @@ export function SceneEnvironment({
       ) : null}
 
       <Environment
-        key={String(night) + level}
+        key={rigKeys.environment}
         resolution={quality.environment}
         frames={1}
       >
@@ -115,7 +120,7 @@ export function SceneEnvironment({
 
       {level !== "Low" && (
         <ContactShadows
-          key={String(night) + level}
+          key={rigKeys.contactShadows}
           frames={1}
           position={[0, 0.025, 0]}
           opacity={night ? 0.48 : 0.32}
