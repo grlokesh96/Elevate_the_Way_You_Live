@@ -90,6 +90,20 @@ Security headers on all responses: `X-Frame-Options: SAMEORIGIN`,
 and a self-only CSP (`script-src 'self'`, inline styles allowed for SVG plan
 geometry).
 
+Framing is strict by default. A hosted preview renders the site inside an
+iframe on another origin, which `SAMEORIGIN` forbids, so the allow-list is
+configurable:
+
+```bash
+ELEVORA_FRAME_ANCESTORS="https://*.e2b.app" ./elevora-server
+```
+
+When that variable is set the CSP becomes
+`frame-ancestors https://*.e2b.app` and `X-Frame-Options` is **omitted** —
+the header cannot express a list and would otherwise override the CSP in older
+browsers. Blank values fall back to the strict default. Never set it in
+production to anything broader than the actual embedding shell.
+
 ### Authorisation rules
 
 - The session cookie only *names* the account. Identity and role are read from

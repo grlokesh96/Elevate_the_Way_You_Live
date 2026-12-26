@@ -568,7 +568,8 @@ and can run side by side on another port.
 cd rust
 cargo test --offline                 # 81 tests (core 62, web 14, server 4, wasm 1)
 cargo run --release -p elevora-server
-# http://localhost:3000   (PORT, ELEVORA_ENV, ELEVORA_DATA_DIR, ELEVORA_LOG)
+# http://localhost:3000   (PORT, ELEVORA_ENV, ELEVORA_DATA_DIR, ELEVORA_LOG,
+#                          ELEVORA_FRAME_ANCESTORS — see docs/rust/architecture.md)
 ```
 
 Regenerate committed assets after editing their sources:
